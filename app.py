@@ -1,96 +1,63 @@
-"""La Catrina - AI outfit planner prototype (Streamlit)."""
+"""La Catrina - AI wardrobe and weekly outfit planner (Streamlit)."""
 import base64
 import html
 import io
 import os
+import sys
+from pathlib import Path
 
 import streamlit as st
-from PIL import Image
-from scipy.stats import spearmanr
 
-import planner
-import preference
-import storage
-import vision
-from colours import COLOUR_NAMES, rgb_to_hex
+st.set_page_config(page_title="La Catrina", page_icon=":material/checkroom:", layout="centered")
+# Colours, type and corners live in .streamlit/config.toml; styles.css adds what the theme can't.
+st.html(Path(__file__).with_name("styles.css"))
 
-st.set_page_config(page_title="La Catrina", page_icon="👗", layout="centered")
+# The header and a message appear before the slow imports (PyTorch, CLIP), so the page is never blank.
+with st.container(key="app-head"):
+    st.title("La Catrina", anchor=False)
+startup = st.container(key="startup")
+boot = startup.empty()
+if "vision" not in sys.modules:
+    boot.info("Starting La Catrina. The first start can take a minute or two.",
+              icon=":material/hourglass_top:")
 
-# Vintage Analog / Retro Film look. Colours, fonts and surfaces live in .streamlit/config.toml;
-# this CSS only adds what the theme can't: film grain, polaroid prints, VHS hover, fade-ins.
-st.html("""<style>
-:root {
-  --film-cream: #F5E6C8; --kodak-tan: #D4A574; --faded-teal: #4A7B7C; --teal-ink: #335859;
-  --dusty-rose: #E8B4B8; --sepia-brown: #8B4513; --ink: #4E342E;
-}
-/* Film grain overlay (light enough to keep text above 4.5:1) */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: 10; pointer-events: none;
-  opacity: 0.14; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-h1 { color: var(--sepia-brown) !important; }
+from PIL import Image  # noqa: E402
+from scipy.stats import spearmanr  # noqa: E402
 
-/* Polaroid prints: each rests at its own tilt so the hover shake never jumps */
-.photo {
-  --tilt: -1.2deg; position: relative; overflow: hidden; display: inline-block;
-  background: #FFFFFF; border: 8px solid #FFFFFF; border-bottom-width: 32px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); transform: rotate(var(--tilt));
-}
-.photo:nth-child(even) { --tilt: 1.4deg; }
-.photo.small { border-width: 4px; border-bottom-width: 14px; margin: 0 6px 8px 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
-.photo img { display: block; width: 100%; filter: sepia(0.15) contrast(0.95) saturate(0.9); }
-.photo:hover { animation: film-shake 400ms ease-in-out; }
-.photo:hover img { animation: vhs-track 500ms steps(4) 1; }
-.photo::after {  /* warm light leak from the corner */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 100% 0%, rgba(232, 180, 184, 0.45), transparent 55%);
-  mix-blend-mode: screen;
-}
-@keyframes film-shake {
-  0%, 100% { transform: rotate(var(--tilt)); }
-  33% { transform: rotate(calc(var(--tilt) + 1.5deg)); }
-  66% { transform: rotate(calc(var(--tilt) - 1.5deg)); }
-}
-@keyframes vhs-track {
-  0%, 100% { transform: none; }
-  25% { transform: translateX(-4px); filter: sepia(0.15) drop-shadow(3px 0 0 rgba(255, 0, 0, 0.5)) drop-shadow(-3px 0 0 rgba(0, 200, 255, 0.5)); }
-  50% { transform: translateX(3px) skewX(-2deg); }
-  75% { transform: translateX(-2px); }
-}
-@keyframes film-fade { from { opacity: 0; } }
-.fade-in, [class*="st-key-day-"] { animation: film-fade 600ms ease-out both; }
+import planner  # noqa: E402
+import preference  # noqa: E402
+import storage  # noqa: E402
+import vision  # noqa: E402
+from colours import COLOUR_NAMES, name_to_rgb, rgb_to_hex  # noqa: E402
 
-/* Badges: palette colours as backgrounds, ink text on top (AA) */
-.lc-badge { display: inline-block; color: #3E2723; background: var(--kodak-tan);
-  font-size: 0.75rem; padding: 1px 8px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
-.lc-badge.rose { background: var(--dusty-rose); }
-.lc-day { color: var(--sepia-brown); font-size: 1.1rem; }
-/* Small print: ink-soft instead of Streamlit's faded caption grey, which is below 4.5:1 on cream */
-.lc-note { color: #6D4C41; font-size: 0.875rem; margin: 0 0 0.5rem; }
-
-a:hover { text-decoration: underline; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--teal-ink); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-in, [class*="st-key-day-"], .photo, .photo:hover, .photo:hover img { animation: none; }
-}
-</style>""")
+boot.empty()
 
 
 def note(text):
-    """Small print in a colour that meets AA contrast on the cream background."""
-    st.markdown(f"<p class='lc-note'>{html.escape(text)}</p>", unsafe_allow_html=True)
+    """Small print in a colour that meets AA contrast on the page background."""
+    st.html(f"<p class='lc-note'>{html.escape(text)}</p>")
 
 
-def badge(text, style=""):
-    return f"<span class='lc-badge {style}'>{text}</span>"
+def chip(hex_colour):
+    """Small zigzag-edged colour swatch. Decorative: always shown next to a text label."""
+    return (f"<span class='lc-cut chip' aria-hidden='true'><b><span>"
+            f"<i style='background:{hex_colour}'></i></span></b></span>")
 
 
-def polaroid(b64, alt, small=False):
-    return (f"<div class='photo{' small' if small else ''}'>"
-            f"<img src='data:image/jpeg;base64,{b64}' alt='{alt}'></div>")
+def table_html(rows, caption, stack=False):
+    """Plain table whose headings wrap, so no value is cut off on a phone.
+    stack=True turns each row into a labelled block on narrow screens."""
+    heads = list(rows[0])
+    head = "".join(f"<th scope='col' role='columnheader'>{html.escape(h)}</th>" for h in heads)
+    body = "".join("<tr role='row'>" + "".join(
+        f"<td role='cell' data-label='{html.escape(h, quote=True)}'>{html.escape(str(r[h]))}</td>"
+        for h in heads) + "</tr>" for r in rows)
+    return (f"<table class='lc-table{' stack' if stack else ''}' role='table'>"
+            f"<caption class='lc-sr'>{html.escape(caption)}</caption>"
+            f"<thead role='rowgroup'><tr role='row'>{head}</tr></thead>"
+            f"<tbody role='rowgroup'>{body}</tbody></table>")
+
+
 ss = st.session_state
 ss.setdefault("up_n", 0)
 ss.setdefault("add_msg", None)
@@ -116,13 +83,9 @@ def thumb(item, size=160):
 
 
 def swatches_html(colours):
-    chips = "".join(
-        f"<span style='display:inline-block;margin:2px 8px 2px 0;white-space:nowrap'>"
-        f"<span style='display:inline-block;width:14px;height:14px;border-radius:3px;"
-        f"vertical-align:middle;border:1px solid #888;background:{rgb_to_hex(c['rgb'])}'></span>"
-        f" {c['name']} {int(c['share'] * 100)}%</span>"
-        for c in colours if c["share"] >= 0.01)
-    return f"<div style='font-size:0.85rem'>{chips}</div>"
+    return "<ul class='lc-colours'>" + "".join(
+        f"<li>{chip(rgb_to_hex(c['rgb']))}{c['name']} {int(c['share'] * 100)}%</li>"
+        for c in colours if c["share"] >= 0.01) + "</ul>"
 
 
 def add_photos(uploads):
@@ -158,14 +121,15 @@ def add_photos(uploads):
     return added, skipped
 
 
-st.title("👗 La Catrina")
-note("AI outfit planner - prototype. Compatibility scores are a baseline, not a trained model.")
-get_clip()
+with startup:
+    get_clip()
 
-tab_add, tab_wardrobe, tab_plan = st.tabs(["➕ Add", "👚 Wardrobe", "📅 Week plan"])
+tab_add, tab_wardrobe, tab_plan = st.tabs(
+    [":material/add_a_photo: Add", ":material/checkroom: Wardrobe",
+     ":material/calendar_month: Week plan"], key="main-tabs")
 
 # ---------------------------------------------------------------- Add
-with tab_add:
+with tab_add, st.container(width=704):
     files = st.file_uploader("Clothing photos (on a phone this can open the camera)",
                              type=["jpg", "jpeg", "png", "webp"],
                              accept_multiple_files=True, key=f"up_{ss.up_n}")
@@ -185,23 +149,26 @@ with tab_add:
             st.warning(f"Skipped {s}")
 
 # ---------------------------------------------------------------- Wardrobe
-with tab_wardrobe:
+with tab_wardrobe, st.container(width=704):
     items = storage.load_wardrobe()
     if not items:
-        st.info("Your wardrobe is empty - add photos in the ➕ Add tab.")
+        st.info("Your wardrobe is empty. Add photos in the Add tab.")
     else:
         n_fixed = sum(it["corrected"] for it in items)
         note(f"{len(items)} items, {n_fixed} corrected by you. Fix anything CLIP got wrong.")
     for it in items:
         c1, c2 = st.columns([1, 2])
-        c1.markdown(f"<div class='fade-in' style='max-width:160px'>"
-                    f"{polaroid(thumb(it), it['category'] + ', ' + it['main_colour'])}</div>",
-                    unsafe_allow_html=True)
+        alt = html.escape(f"{it['main_colour']} {it['category']}", quote=True)
+        if os.path.exists(storage.photo_path(it)):
+            c1.html(f"<img class='lc-photo' src='data:image/jpeg;base64,{thumb(it, 320)}' alt='{alt}'>")
+        else:
+            c1.html("<div class='lc-photo lc-missing'>Photo not found</div>")
         with c2.form(key=f"edit_{it['id']}", border=False):
             conf = it["category_probs"][it["predicted_category"]]
-            st.markdown(f"**{it['filename']}** · CLIP: {it['predicted_category']} ({conf:.0%})"
-                        + (badge("✏️ corrected") if it["corrected"] else ""), unsafe_allow_html=True)
-            st.markdown(swatches_html(it["colours"]), unsafe_allow_html=True)
+            st.html(f"<strong>{html.escape(it['filename'])}</strong> · "
+                    f"CLIP: {it['predicted_category']} ({conf:.0%})"
+                    + ("<span class='lc-tag'>Corrected</span>" if it["corrected"] else ""))
+            st.html(swatches_html(it["colours"]))
             cat = st.selectbox("Category", vision.CATEGORIES,
                                index=vision.CATEGORIES.index(it["category"]), key=f"cat_{it['id']}")
             col = st.selectbox("Main colour", COLOUR_NAMES,
@@ -219,19 +186,71 @@ with tab_wardrobe:
         st.divider()
 
 # ---------------------------------------------------------------- Week plan
-def outfit_html(items_by_id, ids):
-    imgs = "".join(
-        f"<div style='width:76px'>"
-        + polaroid(thumb(items_by_id[i], 120),
-                   f"{items_by_id[i]['main_colour']} {items_by_id[i]['category']}", small=True)
-        + "</div>"
-        for i in ids)
-    return f"<div class='fade-in' style='display:flex;flex-wrap:wrap;padding:4px 0'>{imgs}</div>"
+BASELINE_NOTE = "Compatibility scores are an untrained baseline."
+EARLY_NOTE = "Early taste estimate. Not yet reliable."
 
 
-def short_desc(items_by_id, ids):
-    return " + ".join(f"{items_by_id[i]['main_colour']} {items_by_id[i]['category']}"
-                      for i in ids if i in items_by_id)
+def piece_label(piece):
+    return f"{piece['main_colour']} {piece['category']}"
+
+
+def short_desc(pieces, ids):
+    return " + ".join(piece_label(pieces[i]) for i in ids if i in pieces)
+
+
+def short_reason(explanation):
+    """Colour reason from the planner's 'pieces: reason; CLIP match.' line.
+    Falls back to the full line if its format ever changes."""
+    _, found, rest = explanation.partition(": ")
+    reason, split, match = rest.partition("; ")
+    if not (found and split and reason and "CLIP style match" in match):
+        return explanation
+    return reason[0].upper() + reason[1:] + "."
+
+
+def display_hex(item):
+    """Colour measured in the photo whose name is the saved main colour. A corrected colour
+    has no measured match, so it uses the palette swatch. Display only; never used for scoring."""
+    for c in item["colours"]:
+        if c["name"] == item["main_colour"]:
+            return rgb_to_hex(c["rgb"])
+    return rgb_to_hex(name_to_rgb(item["main_colour"]))
+
+
+def strips_html(week, pieces, ratings, selected):
+    """One zigzag colour strip per day, with the same information as hidden text."""
+    cells = []
+    for d in week:
+        rating = ratings.get(storage.outfit_key(d["ids"]))
+        bands = "".join(f"<i style='background:{pieces[i]['hex']}'></i>" for i in d["ids"])
+        mark = ("" if rating is None else
+                f"<span class='lc-mark' translate='no' aria-hidden='true'>"
+                f"{'thumb_up' if rating else 'thumb_down'}</span>")
+        words = html.escape(
+            f"{d['day']}: {short_desc(pieces, d['ids'])}"
+            + ("" if rating is None else ", liked" if rating else ", disliked")
+            + (" (open)" if d["day"] == selected else ""))
+        cells.append(f"<li class='{'on' if d['day'] == selected else ''}'>"
+                     f"<span class='lc-cut' aria-hidden='true'><b><span>{bands}</span></b></span>"
+                     f"{mark}<span class='lc-sr'>{words}</span></li>")
+    return f"<ol class='lc-strips' aria-label='Outfit colours for each day'>{''.join(cells)}</ol>"
+
+
+def outfit_html(items_by_id, pieces, ids):
+    """Large labelled photos of every piece. A piece that is gone gets a message, not a gap."""
+    figures = []
+    for i in ids:
+        label = html.escape(piece_label(pieces[i]), quote=True)
+        if i in items_by_id and os.path.exists(storage.photo_path(items_by_id[i])):
+            photo = (f"<img src='data:image/jpeg;base64,{thumb(items_by_id[i], 640)}' "
+                     f"alt='{label}'>")
+        elif i in items_by_id:
+            photo = "<div class='lc-missing'>Photo not found</div>"
+        else:
+            photo = "<div class='lc-missing'>No longer in your wardrobe</div>"
+        figures.append(f"<figure>{photo}<figcaption>{chip(pieces[i]['hex'])}"
+                       f"<span>{label}</span></figcaption></figure>")
+    return f"<div class='lc-pieces n{len(ids)}'>{''.join(figures)}</div>"
 
 
 def fb_signature(feedback):
@@ -242,20 +261,43 @@ def make_plan(items, feedback, weight):
     scorer, model = planner.build_scorer(items, feedback, weight)
     disliked = [f["items"] for f in feedback if f["label"] == 0]
     week, notes, cands = planner.plan_week(scorer, disliked_ids=disliked)
+    by_id = {it["id"]: it for it in items}
+    # How each planned piece looked at planning time, so colours always match the explanation.
+    pieces = {i: {"category": by_id[i]["category"], "main_colour": by_id[i]["main_colour"],
+                  "hex": display_hex(by_id[i])}
+              for d in week or [] for i in d["ids"]}
     return {"week": week, "notes": notes, "n": len(cands), "n_feedback": model.n_used,
             "personalised": scorer.personalised, "weight": weight, "fb": fb_signature(feedback),
-            "version": ss.get("plan_version", 0) + 1}
+            "pieces": pieces, "version": ss.get("plan_version", 0) + 1}
+
+
+def plan_now(keep_previous):
+    """Button callback, so the new plan is ready before the page is drawn again."""
+    old = ss.get("plan")
+    ss.plan = make_plan(storage.load_wardrobe(), storage.load_feedback(),
+                        ss.get("pref_weight", planner.PREF_WEIGHT))
+    ss.prev_plan = old if keep_previous else None
+    ss.plan_version = ss.plan["version"]
+
+
+def rate(ids, label, chosen):
+    """Button callback: save or change a rating; pressing the chosen one again removes it."""
+    if chosen:
+        storage.clear_feedback(ids)
+    else:
+        storage.set_feedback(ids, label)
 
 
 def style_preferences(model, scorer, cands, feedback, items_by_id):
     """'My style preferences': feedback counts, model status, learned preferences, evaluation."""
-    with st.container(border=True, key="style-prefs"):
-        st.subheader("My style preferences")
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Liked outfits", sum(f["label"] == 1 for f in feedback))
-        c2.metric("Disliked outfits", sum(f["label"] == 0 for f in feedback))
-        c3.metric("Preference model", "Ready" if model.ready else "Not yet")
-        note(model.reason + ("" if model.ready else
+    with st.container(key="style-prefs", width=704):
+        st.header("My style preferences", anchor=False)
+        with st.grid(3, min_column_width=90, gap="small"):
+            st.metric("Liked", sum(f["label"] == 1 for f in feedback))
+            st.metric("Disliked", sum(f["label"] == 0 for f in feedback))
+            st.metric("Taste model", "Ready" if model.ready else "Not yet")
+        note(model.reason + (" Ready means there are enough ratings to train the model. "
+                             "It does not mean its predictions are accurate." if model.ready else
                              " Until then outfits are ranked on compatibility only."))
         if model.ready:
             likes, dislikes = planner.summarise_preferences(model)
@@ -285,8 +327,12 @@ def evaluation_panel(model, scorer, cands, feedback, items_by_id):
     rows = [{"Metric": m.capitalize(), "Training (optimistic)": f"{ev['train'][m]:.2f}",
              "Cross-validated": f"{ev['cv'][m]:.2f}" if ev["cv"] else "-"}
             for m in ("accuracy", "precision", "recall", "f1")]
-    st.dataframe(rows, hide_index=True, width="stretch")
-    note(f"Majority-class baseline accuracy: {ev['majority_baseline_accuracy']:.2f}. "
+    st.html(table_html(rows, "Taste model scores on your ratings"))
+    baseline = ev["majority_baseline_accuracy"]
+    if ev["cv"] and ev["cv"]["accuracy"] <= baseline:
+        st.markdown(f"**Not better than guessing yet:** {ev['cv']['accuracy']:.2f} cross-validated "
+                    f"accuracy, against {baseline:.2f} for always guessing the more common rating.")
+    note(f"Majority-class baseline accuracy: {baseline:.2f}. "
          + (f"Cross-validation: {ev['cv_folds']}-fold stratified; scaler and model re-fitted in "
             "every fold, so held-out ratings never influence training."
             if ev["cv"] else ev["cv_reason"])
@@ -305,16 +351,79 @@ def evaluation_panel(model, scorer, cands, feedback, items_by_id):
                     (base_rank, planner.rank_of(scorer, cands, idx)))
         if liked and disliked:
             mean = lambda v, k: sum(x[k] for x in v) / len(v)  # noqa: E731
-            st.dataframe([{"Rated outfits": "Liked", "Avg rank, compatibility only": f"{mean(liked, 0):.1f}",
-                           "Avg rank, personalised": f"{mean(liked, 1):.1f}"},
-                          {"Rated outfits": "Disliked", "Avg rank, compatibility only": f"{mean(disliked, 0):.1f}",
-                           "Avg rank, personalised": f"{mean(disliked, 1):.1f}"}],
-                         hide_index=True, width="stretch")
+            st.html(table_html(
+                [{"Rated outfits": name, "Avg rank, compatibility only": f"{mean(v, 0):.1f}",
+                  "Avg rank, personalised": f"{mean(v, 1):.1f}"}
+                 for name, v in (("Liked", liked), ("Disliked", disliked))],
+                "Average rank of the outfits you rated"))
             note("These outfits are the training data, so this shows the model fitting your "
                  "ratings, not how well it generalises.")
 
 
-with tab_plan:
+def what_changed(prev, plan, scorer, cands):
+    """Before / after comparison, shown after a re-plan."""
+    pairs = list(zip(prev["week"], plan["week"]))
+    changed = sum(set(b["ids"]) != set(a["ids"]) for b, a in pairs)
+    st.header("What changed", anchor=False)
+    st.markdown(f"**{changed} of {len(pairs)} days** have a different outfit. "
+                f"Ratings used before: {prev['n_feedback']}, after: {plan['n_feedback']}.")
+    rows = []
+    for b, a in pairs:
+        row = {"Day": b["day"][:3], "Before score (rank)": f"{b['score']:.3f} ({b['rank']})",
+               "Old outfit now": "-"}
+        if cands and all(i in scorer.index for i in b["ids"]):
+            idx = [scorer.index[i] for i in b["ids"]]
+            row["Old outfit now"] = (f"{scorer.score(tuple(idx))['score']:.3f} "
+                                     f"({planner.rank_of(scorer, cands, idx)})")
+        row["After score (rank)"] = f"{a['score']:.3f} ({a['rank']})"
+        row["Before outfit"] = short_desc(prev["pieces"], b["ids"])
+        row["After outfit"] = short_desc(plan["pieces"], a["ids"])
+        rows.append(row)
+    with st.expander("Compare scores and ranks before and after"):
+        note(f"Rank 1 = best of {plan['n']} possible outfits.")
+        st.html(table_html(rows, "Each day's outfit, score and rank before and after the re-plan",
+                           stack=True))
+
+
+def open_outfit(d, plan, items_by_id, scorer, cands, feedback, ratings):
+    """The chosen day: photos, one reason, rating buttons and the full details on tap."""
+    pieces = plan["pieces"]
+    known = scorer is not None and all(i in scorer.index for i in d["ids"])
+    current = ratings.get(storage.outfit_key(d["ids"]))
+    with st.container(key=f"outfit-{plan['version']}-{d['day']}", gap="small"):
+        st.subheader(d["day"], anchor=False)
+        photos, words = st.columns([3, 2], gap="medium")
+        photos.html(outfit_html(items_by_id, pieces, d["ids"]))
+        with words:
+            st.html(f"<p class='lc-reason'>{html.escape(short_reason(d['explanation']))}</p>")
+            if not known:
+                note("A piece in this outfit is no longer in your wardrobe. Re-plan to replace it.")
+            with st.container(key="rate-row"):
+                for label, text, done, icon in ((1, "Like", "Liked", ":material/thumb_up:"),
+                                                (0, "Dislike", "Disliked", ":material/thumb_down:")):
+                    chosen = current == label
+                    st.button(done if chosen else text, icon=":material/check:" if chosen else icon,
+                              key=f"fb_{label}_{plan['version']}_{d['day']}",
+                              type="primary" if chosen else "secondary", width="stretch",
+                              on_click=rate, args=(d["ids"], label, chosen))
+            if current is not None:
+                note(f"Rating saved. Tap {'Liked' if current else 'Disliked'} again to remove it.")
+            with st.expander("Why this outfit?"):
+                st.markdown(d["explanation"])
+                st.markdown(d["personal"] or
+                            "Ranked on compatibility only (personalisation not active yet).")
+                st.markdown(f"Score **{d['score']:.3f}** · rank **{d['rank']}** of {plan['n']} "
+                            "possible outfits (1 is best).")
+                if plan["fb"] != fb_signature(feedback) and known and cands:
+                    idx = [scorer.index[i] for i in d["ids"]]
+                    now = scorer.score(tuple(idx))
+                    st.markdown(f"With your latest ratings this outfit now scores "
+                                f"**{now['score']:.3f}** (rank {planner.rank_of(scorer, cands, idx)}"
+                                f" of {len(cands)}).")
+                note(BASELINE_NOTE + (" " + EARLY_NOTE if plan["personalised"] else ""))
+
+
+with tab_plan, st.container(key="tab-week"):
     items = storage.load_wardrobe()
     items_by_id = {it["id"]: it for it in items}
     feedback = storage.load_feedback()
@@ -322,79 +431,74 @@ with tab_plan:
     ss.setdefault("plan", None)
     ss.setdefault("prev_plan", None)
     weight = ss.get("pref_weight", planner.PREF_WEIGHT)
+    plan, prev = ss.plan, ss.prev_plan
+    has_week = bool(plan and plan["week"])
+    missing = planner.missing_parts(items)
 
     # one trained model + candidate ranking per run, reflecting the latest saved ratings
-    scorer_now = model_now = cands_now = None
+    scorer_now = model_now = None
+    cands_now = []
     if items:
         scorer_now, model_now = planner.build_scorer(items, feedback, weight)
-        cands_now = planner.candidates(scorer_now) if not planner.missing_parts(items) else []
+        cands_now = planner.candidates(scorer_now) if not missing else []
+
+    with st.container(key="week-head"):
+        st.header("Your week", anchor=False)
+        st.button("Plan my week", key="plan-btn", icon=":material/calendar_add_on:",
+                  type="secondary" if has_week else "primary", disabled=bool(missing),
+                  on_click=plan_now, args=(False,), width="stretch")
+        if has_week:
+            st.button("Re-plan with my feedback", key="replan-btn", icon=":material/refresh:",
+                      type="primary", disabled=bool(missing), width="stretch",
+                      on_click=plan_now, args=(True,))
+
+    if not items:
+        st.info("Your wardrobe is empty. Add photos of a top, a bottom and footwear in the Add tab. "
+                "A dress counts as a top and a bottom.", icon=":material/add_a_photo:")
+    elif missing:
+        st.info("To plan a week, add " + ", ".join(missing) + " in the Add tab. If you already have "
+                "one, check its category in the Wardrobe tab.", icon=":material/add_a_photo:")
+    elif not has_week:
+        note("Get seven outfits from the clothes in your wardrobe, then open each day to see why "
+             "it was chosen and rate it.")
+        note(BASELINE_NOTE)
+
+    if has_week:
+        week, pieces = plan["week"], plan["pieces"]
+        days = [d["day"] for d in week]
+        if ss.get("day_pick") not in days:
+            ss.day_pick = days[0]
+        with st.container(key="week-picker", gap=None):
+            strips = st.empty()
+            selected = st.segmented_control("Choose a day", days, required=True, key="day_pick",
+                                            format_func=lambda day: day[:3], width="stretch",
+                                            label_visibility="collapsed")
+            strips.html(strips_html(week, pieces, ratings, selected))
+
+        if plan["personalised"]:
+            lead, rest = EARLY_NOTE, BASELINE_NOTE
+        elif model_now is not None and not model_now.ready:
+            lead, rest = "Ranked on compatibility only.", f"{model_now.reason} {BASELINE_NOTE}"
+        else:
+            lead, rest = "Ranked on compatibility only.", BASELINE_NOTE
+        st.html("<div class='lc-notes'>"
+                f"<p><strong>{html.escape(lead)}</strong> {html.escape(rest)}</p>"
+                + "".join(f"<p class='limit'>{html.escape(n)}</p>" for n in plan["notes"])
+                + "</div>")
+        if any(i in items_by_id and (items_by_id[i]["category"], items_by_id[i]["main_colour"])
+               != (p["category"], p["main_colour"]) for i, p in pieces.items()):
+            st.info("You corrected a piece after this plan was made. Re-plan to use the correction.",
+                    icon=":material/edit:")
+        elif plan["fb"] != fb_signature(feedback):
+            note("Your ratings have changed. Re-plan to use them.")
+
+        open_outfit(next(d for d in week if d["day"] == selected), plan, items_by_id,
+                    scorer_now, cands_now, feedback, ratings)
+
+        if prev and prev["week"]:
+            what_changed(prev, plan, scorer_now, cands_now)
+
+    if items:
         style_preferences(model_now, scorer_now, cands_now, feedback, items_by_id)
 
-    c1, c2 = st.columns(2)
-    if c1.button("📅 Plan my week", type="primary", disabled=not items, width="stretch"):
-        ss.plan, ss.prev_plan = make_plan(items, feedback, weight), None
-        ss.plan_version = ss.plan["version"]
-    if c2.button("🔁 Re-plan with my feedback", disabled=ss.plan is None, width="stretch"):
-        ss.prev_plan, ss.plan = ss.plan, make_plan(items, feedback, weight)
-        ss.plan_version = ss.plan["version"]
-    note("Rate outfits below. Ratings are saved straight away and the model retrains; "
-         "re-plan to rebuild the week with the updated ranking.")
-
-    plan = ss.plan
-    if plan:
-        for plan_note in plan["notes"]:
-            st.warning(plan_note)
-        note("This plan is " + (f"personalised (weight {plan['weight']:.2f}, "
-                                f"{plan['n_feedback']} ratings)." if plan["personalised"]
-                                else "ranked on compatibility only (personalisation not active)."))
-
-        # Before / after comparison (shown after a re-plan)
-        prev = ss.prev_plan
-        if prev and prev["week"] and plan["week"]:
-            rows = []
-            for b, a in zip(prev["week"], plan["week"]):
-                row = {"Day": b["day"][:3],
-                       "Before score (rank)": f"{b['score']:.3f} ({b['rank']})",
-                       "Old outfit now": "-"}
-                if all(i in scorer_now.index for i in b["ids"]):
-                    idx = [scorer_now.index[i] for i in b["ids"]]
-                    row["Old outfit now"] = (f"{scorer_now.score(tuple(idx))['score']:.3f} "
-                                             f"({planner.rank_of(scorer_now, cands_now, idx)})")
-                row["After score (rank)"] = f"{a['score']:.3f} ({a['rank']})"
-                row["Before outfit"] = short_desc(items_by_id, b["ids"])
-                row["After outfit"] = short_desc(items_by_id, a["ids"])
-                rows.append(row)
-            st.markdown(f"**Before vs after feedback** (rank 1 = best of {plan['n']} possible outfits; "
-                        f"ratings used before: {prev['n_feedback']}, after: {plan['n_feedback']})")
-            st.dataframe(rows, hide_index=True, width="stretch")
-
-        stale = plan["fb"] != fb_signature(feedback)
-        for d in plan["week"] or []:
-            if not all(i in items_by_id for i in d["ids"]):
-                continue
-            with st.container(border=True, key=f"day-{plan['version']}-{d['day']}"):
-                st.markdown(f"<span class='lc-day'>{d['day']}</span> · score {d['score']:.3f}"
-                            + badge(f"rank {d['rank']}/{plan['n']}", "rose"), unsafe_allow_html=True)
-                st.markdown(outfit_html(items_by_id, d["ids"]), unsafe_allow_html=True)
-                note(d["explanation"])
-                note(d["personal"] or "Ranked on compatibility only (personalisation not active yet).")
-                if stale and all(i in scorer_now.index for i in d["ids"]):
-                    idx = [scorer_now.index[i] for i in d["ids"]]
-                    now = scorer_now.score(tuple(idx))
-                    note(f"With your latest ratings this outfit now scores {now['score']:.3f} "
-                         f"(rank {planner.rank_of(scorer_now, cands_now, idx)}/{len(cands_now)}).")
-                current = ratings.get(storage.outfit_key(d["ids"]))
-                b1, b2, _ = st.columns([1, 1, 2])
-                for col, label, text, icon in ((b1, 1, "Like", ":material/thumb_up:"),
-                                               (b2, 0, "Dislike", ":material/thumb_down:")):
-                    chosen = current == label
-                    if col.button(text, icon=icon, key=f"fb_{label}_{plan['version']}_{d['day']}",
-                                  type="primary" if chosen else "secondary", width="stretch",
-                                  help="Click again to remove your rating" if chosen else None):
-                        if chosen:
-                            storage.clear_feedback(d["ids"])
-                        else:
-                            storage.set_feedback(d["ids"], label)
-                        st.rerun()
-                if current is not None:
-                    note(f"You {'liked' if current else 'disliked'} this outfit (saved).")
+note("AI wardrobe and weekly outfit planner. Compatibility scores are a baseline, not a trained model.")

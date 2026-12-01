@@ -1,0 +1,200 @@
+/* La Catrina - Swatch Book. Colours, type and radii come from .streamlit/config.toml.
+   This file only adds what theme options can't: the full-width header, zigzag swatches,
+   the photo grid, touch sizes, focus rings and one short state-change animation. */
+:root {
+  --lc-page: #F3F6FC;
+  --lc-ink: #17152B;
+  --lc-soft: #464A66;
+  --lc-blue: #2A3FD0;
+  --lc-berry: #D81E6A;
+  --lc-line: #6C769F;
+}
+
+::selection { background: var(--lc-blue); color: #FFFFFF; }
+input, textarea { caret-color: var(--lc-berry); }
+html { scrollbar-color: var(--lc-line) transparent; }
+[data-testid="stMain"] { overflow-x: clip; scrollbar-color: var(--lc-line) transparent; }
+[data-testid="stMainBlockContainer"] { max-width: 1120px; }
+
+/* ---------- Full-width header: the app name and the tabs form one band. Streamlit's own bar
+   is empty here (toolbarMode = "minimal"), so it floats clear; its status gets its own backing. */
+[data-testid="stHeader"] { background: transparent; pointer-events: none; }
+[data-testid="stHeader"] > * { pointer-events: auto; }
+[data-testid="stHeader"] > div:not(:has(button, [data-testid="stStatusWidget"])) { pointer-events: none; }
+[data-testid="stStatusWidget"] { padding: 0 8px; border-radius: 4px; background: var(--lc-blue); }
+[data-testid="stStatusWidget"] * { color: #FFFFFF; }
+.st-key-app-head,
+.st-key-main-tabs [role="tablist"] {
+  background: var(--lc-blue);
+  box-shadow: 0 0 0 100vmax var(--lc-blue);
+}
+.st-key-app-head { padding: 10px 0 6px; clip-path: inset(-4rem -100vmax -1.25rem); }
+.st-key-main-tabs [role="tablist"] { clip-path: inset(0 -100vmax); }
+.st-key-app-head h1 { color: #FFFFFF; padding: 0; }
+.st-key-main-tabs [role="tab"] { min-width: 44px; min-height: 44px; }
+.st-key-main-tabs [role="tab"],
+.st-key-main-tabs [role="tab"] * { color: #FFFFFF; font-weight: 600; }
+.st-key-main-tabs [role="tablist"]::after { background: transparent; }
+.st-key-main-tabs [role="tablist"] [role="tab"] .react-aria-SelectionIndicator { height: 4px; background: #FFFFFF; }
+
+/* Start-up messages sit clear of the header, and take no space once the app is ready. */
+.st-key-startup:has([data-testid="stAlert"], [data-testid="stSpinner"]) { padding-top: 24px; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-startup):not(:has([data-testid="stAlert"], [data-testid="stSpinner"])) { display: none; }
+
+/* ---------- Small text */
+.lc-note { color: var(--lc-soft); font-size: 0.875rem; line-height: 1.45; margin: 0; max-width: 70ch; text-wrap: pretty; }
+.lc-notes { display: grid; gap: 4px; max-width: 80ch; line-height: 1.4; }
+.lc-notes p { margin: 0; color: var(--lc-ink); font-size: 0.875rem; text-wrap: pretty; }
+.lc-notes strong { color: var(--lc-ink); font-weight: 800; }
+.lc-notes .limit { color: var(--lc-soft); font-size: 0.8125rem; }
+.lc-reason { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; margin: 0; text-wrap: pretty; }
+.lc-tag {
+  display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--lc-blue);
+  border-radius: 4px; color: var(--lc-blue); font-size: 0.8125rem; font-weight: 600;
+}
+.lc-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Swatches: pinked (zigzag) lower edge. An ink layer behind gives every colour,
+   however pale, an outline that follows the zigzag. */
+.lc-cut {
+  --tooth: 8px;
+  --pinked: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100% repeat-x;
+  display: block; padding: 1.5px 1.5px 0; background: var(--lc-ink);
+  -webkit-mask: var(--pinked); mask: var(--pinked);
+}
+.lc-cut > b, .lc-cut > b > span { -webkit-mask: var(--pinked); mask: var(--pinked); }
+.lc-cut > b { display: block; height: calc(100% - 2px); }
+.lc-cut > b > span { display: flex; flex-direction: column; height: 100%; }
+.lc-cut i { display: block; flex: 1; }
+.lc-cut.chip { --tooth: 6px; flex: none; width: 18px; height: 22px; }
+
+ol.lc-strips.lc-strips {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  margin: 0; padding: 0; list-style: none;
+}
+.lc-strips li { position: relative; margin: 0; padding: 0; }
+.lc-strips .lc-cut { height: var(--strip); }
+.lc-strips .on .lc-cut { padding: 3px 3px 0; animation: lc-pick 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.lc-strips .on .lc-cut > b { height: calc(100% - 4px); padding: 3px 3px 0; background: #FFFFFF; }
+.lc-strips .on .lc-cut > b > span { height: calc(100% - 4px); }
+@keyframes lc-pick { from { padding: 1.5px 1.5px 0; } }
+.lc-mark {
+  position: absolute; top: 5px; right: 5px; display: grid; place-items: center;
+  width: 20px; height: 20px; border: 1.5px solid var(--lc-ink); border-radius: 50%;
+  background: #FFFFFF; color: var(--lc-ink);
+  font: normal 400 13px/1 "Material Symbols Rounded";
+  font-feature-settings: "liga"; letter-spacing: normal; text-transform: none; white-space: nowrap;
+}
+
+/* The day picker shares the strips' seven columns, so each strip sits above its own day. */
+.st-key-week-picker { row-gap: 4px; --strip: 52px; }
+.st-key-day_pick, .st-key-day_pick * { overflow: visible; }
+.st-key-day_pick [role="radiogroup"] { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.st-key-day_pick [role="radio"] {
+  min-width: 0; min-height: 44px; margin: 0; padding: 0;
+  border: 1.5px solid var(--lc-line) !important;  /* Streamlit drops the edge beside the chosen day */
+  border-radius: 4px !important; background: #FFFFFF; color: var(--lc-ink);
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+/* Each day's button also covers the strip above it, so tapping the colours opens that day. */
+.st-key-day_pick [role="radio"] { position: relative; }
+.st-key-day_pick [role="radio"]::before {
+  content: ""; position: absolute; z-index: 1; inset: calc(-1 * var(--strip) - 5.5px) -1.5px 100%;
+}
+.st-key-day_pick [role="radio"]:hover { border-color: var(--lc-ink) !important; background: #E3E9F7; color: var(--lc-ink); }
+.st-key-day_pick [role="radio"][aria-checked="true"] { border-color: var(--lc-ink) !important; background: var(--lc-ink) !important; color: #FFFFFF !important; }
+.st-key-day_pick [role="radio"][aria-checked="true"] p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* ---------- Plan buttons: beside the heading where both fit; Re-plan gets its own row on phones */
+.st-key-week-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+.st-key-week-head > * { width: auto; min-width: 0; }
+.st-key-week-head h2 { padding: 0; }
+.st-key-week-head [data-testid="stHeading"], .st-key-week-head [data-testid="stHeading"] * { margin-bottom: 0; }
+.st-key-week-head > :nth-child(3) { grid-column: 1 / -1; }
+
+/* ---------- The open outfit: 2 to 5 pieces */
+[class*="st-key-outfit-"] h3 { padding: 0; }
+[class*="st-key-outfit-"] [data-testid="stHeading"], [class*="st-key-outfit-"] [data-testid="stHeading"] * { margin-bottom: 0; }
+[class*="st-key-outfit-"] { gap: 8px; }
+.st-key-rate-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.st-key-rate-row > * { width: auto; min-width: 0; }
+.lc-pieces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.lc-pieces figure {
+  grid-column: span 3; display: flex; flex-direction: column; min-width: 0; margin: 0;
+  border-radius: 4px; background: #FFFFFF; overflow: hidden;
+}
+.lc-pieces { --photo: 124px; }
+.lc-pieces img { display: block; width: 100%; height: var(--photo); object-fit: cover; }
+.lc-pieces figcaption {
+  display: flex; align-items: center; gap: 8px; padding: 7px 8px; color: var(--lc-ink);
+  font-size: 0.875rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere;
+}
+.lc-pieces.n3 figure:first-child { grid-row: span 2; }
+.lc-pieces.n3 figure:first-child img { flex: 1; height: 0; min-height: var(--photo); }
+.lc-pieces.n5 figure:nth-child(n+3) { grid-column: span 2; --photo: 104px; }
+.lc-missing { display: grid; place-items: center; height: var(--photo, 160px); padding: 12px; text-align: center;
+  background: #E3E9F7; color: var(--lc-soft); font-size: 0.875rem; }
+
+.lc-photo { display: block; width: 100%; max-width: 160px; border-radius: 4px; }
+ul.lc-colours.lc-colours { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.lc-colours li { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; white-space: nowrap; }
+
+/* ---------- Tables: headings wrap, numbers line up, nothing is cut off */
+table.lc-table.lc-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.lc-table.lc-table th, .lc-table.lc-table td { padding: 8px; border: 1px solid #B9C2DC; color: var(--lc-ink); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.lc-table.lc-table th { background: #E3E9F7; font-weight: 600; vertical-align: bottom; }
+
+/* ---------- Touch sizes and focus */
+[data-testid="stSliderThumbValue"], [data-testid="stSliderThumbValue"] * { color: var(--lc-ink); font-weight: 600; }
+.st-key-day_pick [role="radio"] p, .stButton button p, .stFormSubmitButton button p, .stExpander summary p { font-weight: 600; }
+.stButton button, .stFormSubmitButton button, .stFileUploader button { min-height: 44px; }
+.stExpander summary { min-height: 44px; }
+.stSelectbox [role="group"] { height: 44px; }
+.stSelectbox [role="group"] > * { height: 100%; }
+button:focus-visible, summary:focus-visible, a:focus-visible, [role="tab"]:focus-visible,
+.st-key-day_pick [role="radio"][data-focus-visible] {
+  outline: 3px solid var(--lc-blue) !important;  /* Streamlit removes outlines on its buttons */
+  outline-offset: 2px;
+  box-shadow: none !important;                   /* and adds its own pink ring */
+}
+.st-key-main-tabs [role="tab"]:focus-visible { outline-color: #FFFFFF !important; outline-offset: -4px; }
+
+.st-key-day_pick [role="radio"][data-focus-visible] { outline-offset: 0; }  /* clears its neighbours */
+
+/* ---------- Motion: opening a different day, nothing else */
+@keyframes lc-open { from { opacity: 0.4; transform: translateY(6px); } }
+[class*="st-key-outfit-"] { animation: lc-open 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (max-width: 640px) {
+  .st-key-tab-week { row-gap: 10px; }
+  [class*="st-key-outfit-"] [data-testid="stHorizontalBlock"] { row-gap: 12px; }
+  .lc-table.stack.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lc-table.stack.stack, .lc-table.stack.stack tbody, .lc-table.stack.stack tr { display: block; border: 0; }
+  .lc-table.stack.stack tr { padding: 8px 0; border-bottom: 1px solid var(--lc-line); }
+  .lc-table.stack.stack tr:last-child { border-bottom: 0; }
+  .lc-table.stack.stack td { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 8px; padding: 3px 0; border: 0; }
+  .lc-table.stack.stack td::before { content: attr(data-label); color: var(--lc-soft); }
+  .lc-table.stack.stack td:first-child { font-weight: 800; }
+}
+
+@media (min-width: 641px) {
+  .st-key-week-picker { --strip: 76px; }
+  .st-key-week-head { grid-template-columns: 1fr auto auto; }
+  .st-key-week-head > :nth-child(3) { grid-column: auto; }
+  .lc-pieces { --photo: 190px; }
+  .lc-pieces.n5 figure:nth-child(n+3) { --photo: 140px; }
+}
+
+@media (min-width: 1000px) {
+  .st-key-week-picker { --strip: 92px; }
+  .lc-pieces { --photo: 256px; }
+  .lc-pieces.n5 figure:nth-child(n+3) { --photo: 190px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="st-key-outfit-"], .lc-strips .on .lc-cut { animation: none; }
+  .st-key-day_pick [role="radio"] { transition: none; }
+}
