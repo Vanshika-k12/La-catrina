@@ -1,4 +1,4 @@
-"""La Catrina - AI outfit planner prototype (Streamlit)."""
+"""La Catrina - AI wardrobe and weekly outfit planner (Streamlit)."""
 import base64
 import html
 import io
@@ -501,4 +501,4 @@ with tab_plan, st.container(key="tab-week"):
     if items:
         style_preferences(model_now, scorer_now, cands_now, feedback, items_by_id)
 
-note("AI outfit planner - prototype. Compatibility scores are a baseline, not a trained model.")
+note("AI wardrobe and weekly outfit planner. Compatibility scores are a baseline, not a trained model.")

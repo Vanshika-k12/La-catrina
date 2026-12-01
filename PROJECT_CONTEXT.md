@@ -1,6 +1,6 @@
 # La Catrina: project context for the presentation and report
 
-This document is the single source of facts about La Catrina for writing the presentation (PPT) and the coursework report. Every number below was measured in this project. Where a result comes from simulated or synthetic data, it is labelled **illustrative**.
+This document is the single source of facts about La Catrina for writing the presentation (PPT) and the coursework report. Every number below was measured in this project. Where a result comes from simulated or synthetic data, it is labelled **illustrative**. Last updated: **2 December 2026** (Swatch Book design and 12 real ratings).
 
 ---
 
@@ -12,7 +12,7 @@ La Catrina is an AI-powered wardrobe and weekly outfit planner. It runs locally 
 - **K-Means** extracts its three dominant colours.
 - The user can correct either.
 
-The app then plans **seven daily outfits**. It ranks every possible outfit with a **compatibility score**: CLIP visual similarity plus HSV colour-harmony rules. It also applies weekly variety constraints. The user rates outfits with **Like / Dislike**. A **scikit-learn Logistic Regression** model learns their taste from interpretable outfit features and is blended into the ranking (70% compatibility / 30% preference). Every personalised ranking comes with an explanation grounded in the model's actual weights.
+The app then plans **seven daily outfits**. It ranks every possible outfit with a **compatibility score**: CLIP visual similarity plus HSV colour-harmony rules. It also applies weekly variety constraints. The user rates outfits with **Like / Dislike**. A **scikit-learn Logistic Regression** model learns their taste from interpretable outfit features and is blended into the ranking (70% compatibility / 30% preference). On personalised plans, **Why this outfit?** explains the ranking. It names a learned feature only when that feature has a strong enough effect.
 
 It is a **hybrid recommender**: visual and colour compatibility plus feedback-based personalisation. It is built to be explainable, lightweight and honest about its limits.
 
@@ -47,9 +47,10 @@ It is a **hybrid recommender**: visual and colour compatibility plus feedback-ba
 | Preference model | scikit-learn `Pipeline(StandardScaler, LogisticRegression)` | Interpretable, works with small data, well understood |
 | Evaluation | scikit-learn metrics, `StratifiedKFold`, `cross_val_predict`; SciPy `spearmanr` | Standard, leakage-free evaluation |
 | Data | NumPy, Pandas, Pillow | Arrays, CSV labels, image handling |
+| Interface styling | Streamlit theme, CSS and locally stored Hanken Grotesk font | Consistent, phone-friendly design without loading fonts from Google |
 | Storage | Local JSON files and JPEG photos | No database server needed; easy to inspect |
 
-The code is about 2,000 lines of Python across 9 files.
+The code is about 2,100 lines of Python across 9 files, plus `styles.css`.
 
 ---
 
@@ -80,7 +81,7 @@ flowchart TD
 
 | File | Responsibility |
 |---|---|
-| `app.py` | Streamlit UI with three tabs (Add, Wardrobe, Week plan), the My style preferences panel, and the vintage film CSS |
+| `app.py` | Streamlit UI with three tabs (Add, Wardrobe, Week plan), and the My style preferences panel |
 | `vision.py` | CLIP loading (cached once), zero-shot classification, image embeddings, K-Means colours |
 | `colours.py` | 25-colour palette, RGB→name (CIELAB nearest), HSV harmony rules |
 | `planner.py` | Outfit features, compatibility and final scoring, explanations, greedy weekly planner |
@@ -89,7 +90,9 @@ flowchart TD
 | `evaluate.py` | Category and colour accuracy against `labels.csv`; `--preferences` evaluates the preference model |
 | `evaluate_public.py` | Downloads a reproducible sample of a public fashion dataset and evaluates category (with a prompt ablation) and colour accuracy |
 | `test_personalisation.py` | 11 automated tests |
-| `.streamlit/config.toml` | Vintage analog theme |
+| `.streamlit/config.toml` | Swatch Book theme: colours, fonts, corners and font serving |
+| `styles.css` | Zigzag colour strips, responsive layout, touch sizes, focus outlines and reduced motion |
+| `static/` | Hanken Grotesk font files and licence |
 
 ### Data files (all local)
 
@@ -199,13 +202,13 @@ final       = compatibility                          otherwise (identical to the
 - **The weight is configurable.** `PREF_WEIGHT = 0.3` in code, adjustable 0–0.5 with a slider in the app. 0 means pure compatibility; higher means ratings matter more.
 
 ### 6.8 Explanations (grounded in the model)
-Each outfit gets two one-line explanations.
+The open outfit shows one short reason, such as "Neutral base with an olive accent." **Why this outfit?** shows the full compatibility and personalisation lines, plus the score, rank and model limits.
 
 1. **Compatibility line (templated).** For example: "olive T-shirt + light grey trousers + brown footwear + charcoal jacket: neutral base with an olive accent; strong CLIP style match (0.78)."
 2. **Personalisation line.** For example: "Personalised: 92% predicted like (up 5 places vs. compatibility-only ranking); main factor: you tend to like olive pieces."
    - **How the main factor is chosen.** It is the feature with the largest **log-odds contribution** (weight × standardised value) *in the same direction as the prediction*.
    - **When a factor is cited.** Only if it moves the log-odds by ≥ 0.3, and only if P(like) is at least 0.1 away from 0.5. Otherwise the line says the ratings "don't strongly favour or penalise this outfit".
-   - **Before the model is ready.** The line says "Ranked on compatibility only (personalisation not active yet)". The app never makes an unsupported claim about the user's taste.
+   - **Before the model is ready.** **Why this outfit?** says "Ranked on compatibility only (personalisation not active yet)." The note above the open outfit also says why the model isn't ready. The app never makes an unsupported claim about the user's taste.
 
 ### 6.9 Feedback handling
 - **One rating per outfit.** An outfit's identity is its sorted item ids, so the same set of pieces in any order is one outfit.
@@ -214,8 +217,8 @@ Each outfit gets two one-line explanations.
 - **After each rating:**
   1. the rating is saved immediately;
   2. the model retrains;
-  3. each outfit card shows its updated score and rank;
-  4. **Re-plan** rebuilds the week and shows a before / after table.
+  3. the planned week stays the same, but once the ratings differ from those used for the plan, **Why this outfit?** also shows the open outfit's updated score and rank;
+  4. **Re-plan with my feedback** rebuilds the week. **What changed** says how many days changed and compares their scores and ranks before and after.
 
 ---
 
@@ -224,27 +227,28 @@ Each outfit gets two one-line explanations.
 - **Three tabs:**
   - **Add:** multi-photo upload, which opens the camera on phones. An optional in-page camera needs HTTPS.
   - **Wardrobe:** review items and correct category or colour.
-  - **Week plan:** the 7 outfits, ratings and personalisation.
+  - **Week plan:** all 7 days as colour strips, with one outfit open at a time. Tap a strip or day to open it, then rate the outfit or open **Why this outfit?**.
 - **My style preferences** panel:
   - liked and disliked counts;
-  - model status (Ready / Not yet) and how many more ratings it needs;
+  - model status (Ready / Not yet) and how many more ratings it needs. "Ready" means there are enough ratings to train, not that the model is accurate;
   - learned likes and avoids (only once the model is ready);
   - the personalisation weight slider;
   - the evaluation panel.
-- **Design.** A vintage analog / retro film theme:
-  - cream background, serif type, sepia headings, faded-teal buttons;
-  - tan and dusty-rose badges;
-  - a film-grain overlay;
-  - photos shown as tilted polaroids with a light leak;
-  - a VHS-jitter and shake effect on hover;
-  - fade-in transitions.
+- **Design: Swatch Book.** It looks like a fabric sample book, so the user's clothes provide most of the colour:
+  - cool white page, dark ink text, full-width ultramarine header and raspberry main buttons;
+  - Hanken Grotesk font, small 4 px corners and flat surfaces;
+  - zigzag-edged colour strips, like cut fabric, lined up above the seven days. The open day has an ink outline, a white gap and underlined text, so colour isn't the only cue;
+  - larger outfit photos with a small colour sample and text label;
+  - short 150–200 ms animations when something changes.
+- **Colour strips.** Each band uses the colour measured in the photo when its name matches the saved main colour. Otherwise, it uses the palette colour. This is display only and never affects scores.
+- **Visible limits.** Personalised plans always show "Early taste estimate. Not yet reliable." and the untrained-baseline note. When accuracy does not beat the baseline, the evaluation panel says "Not better than guessing yet".
+- **Same recommendation logic.** The redesign did not change the planner, scoring, preference, vision, colour or storage code. Recommendation results were the same before and after in all 6 comparisons.
 - **Accessibility:**
-  - all text meets WCAG AA contrast, even under the grain overlay (checked numerically, for example body text 7.5:1);
-  - alt text on every photo;
-  - text labels on the Like / Dislike buttons;
-  - visible focus outlines;
-  - all animation off under `prefers-reduced-motion`.
-- **Responsive.** Tested at phone size (375 px wide). Buttons go full-width and tables scroll.
+  - no contrast failures in the text checked (disabled text and the slider value were not included);
+  - visible keyboard focus. Text boxes, dropdowns, the slider and the toggle keep Streamlit's own focus styles;
+  - hidden text lists each strip's pieces and rating and says whether its day is open;
+  - the custom animations have rules that turn them off under `prefers-reduced-motion`.
+- **Responsive.** Headless Edge checks from 320 to 1440 px wide found no sideways scrolling. At 375 × 812, photos and labels fit on the first screen for all seven days tested. Like and Dislike need a short scroll. On phones, the before / after table becomes labelled blocks. At 320 px, day buttons are 38 px wide (below the 44 px target) and 44 px tall.
 
 ---
 
@@ -369,11 +373,26 @@ The references learned from studio product photos (white background, even light)
 **Results:**
 | Data | Result |
 |---|---|
-| The user's real ratings | 1 rating, so the model is **not ready** and nothing is evaluated. The app correctly reports "needs 5 more ratings, 1 more like, 2 more dislikes" |
+| **Real ratings:** 12 (8 likes, 4 dislikes), measured 2 December 2026 | **Cross-validated accuracy 0.58 vs 0.67 baseline, so the model is not better than guessing yet** |
 | Simulated user A (**illustrative**): likes navy, dislikes red; synthetic wardrobe; 8 ratings | Cross-validated accuracy 1.00 vs 0.50 baseline; it correctly predicted unseen navy outfits > 0.5 and red outfits < 0.5 |
 | Simulated user B (**illustrative**): likes olive/maroon tops, dislikes the grey top; the user's 10 real photos; 8 ratings | Cross-validated accuracy 1.00 vs 0.50 baseline; learned "olive pieces" as the top preference |
 
-**How to interpret these:** perfect scores on simulated users only show the pipeline can learn a perfectly consistent rule. Real taste is noisier, and 8 ratings say little about generalisation. The model also learned a **spurious** "you tend to like jeans" from simulated user A, because the liked outfits happened to contain jeans. This is a textbook small-data effect, and the app warns about it.
+**Real ratings in detail:**
+| Metric | On training ratings (optimistic) | Cross-validated (4-fold) |
+|---|---|---|
+| Accuracy | 0.92 | **0.58** |
+| Precision | 1.00 | 0.71 |
+| Recall | 0.88 | 0.62 |
+| F1 | 0.93 | 0.67 |
+
+- **Baseline:** always predicting Like scores 0.67 accuracy. The gap between 0.92 on training ratings and 0.58 in cross-validation suggests overfitting, but 12 ratings are too few to be sure.
+- **Learned patterns (tentative):** likes denim pieces; avoids charcoal and beige pieces.
+- **Ranking:** Spearman ρ = 0.77 against the compatibility-only order, and 91 of 96 outfits changed rank (weight 0.3).
+- **Average rank (training data, not proof of generalisation; a lower number is better):** liked outfits moved from 44.8 to 42.1, and disliked outfits from 33.2 to 58.8.
+- **Earlier check:** with 10 ratings (6 likes, 4 dislikes), accuracy was 0.30 vs a 0.60 baseline. Two more ratings changed the result a lot, so neither score is reliable. This does not prove that the model is improving.
+- **Data needed:** these results use the 12 ratings and 12 wardrobe items saved on the project computer. Commit `f131813` on GitHub has only 3 ratings and 7 items, so `python evaluate.py --preferences` cannot reproduce them from that version.
+
+**How to interpret the simulated results:** perfect scores on simulated users only show the pipeline can learn a perfectly consistent rule. Real taste is noisier, and 8 ratings say little about generalisation. The model also learned a **spurious** "you tend to like jeans" from simulated user A, because the liked outfits happened to contain jeans. This is a textbook small-data effect, and the app warns about it.
 
 **Effect of the personalisation weight** (simulated user B, 72 candidate outfits):
 | Weight | Spearman ρ vs compatibility-only order |
@@ -405,16 +424,13 @@ The references learned from studio product photos (white background, even light)
 The tests use a synthetic wardrobe and a temporary data folder, so real data is never touched.
 
 ### 8.5 Other verification
-- Every stage was run in the real app in a browser:
-  - upload;
-  - correction;
-  - planning;
-  - rating and changing a rating;
-  - re-plan;
-  - the not-ready state.
-- Phone layout checked at 375 px.
-- No server errors in the logs.
-- **Not yet tested:** real users rating over weeks, and a full-size phone session.
+- **First version:** upload, correction, planning, rating, re-planning and the not-ready state were checked in a browser.
+- **Swatch Book redesign:**
+  - 9/9 extra app checks passed, using copied data and a stand-in for CLIP. They covered planning, all seven days, ratings, re-planning, too few ratings, empty or small wardrobes, 2–5 pieces, corrections, missing items or photos and display colours. These were one-off checks and are not in the repository;
+  - all 12 simulated mouse clicks on the strips opened the correct day at 3 screen sizes;
+  - arrow keys, Space and Enter worked in the Week plan checks;
+  - an AI-assisted design review marked all 8 requested fixes as resolved. It used code and screenshots, and was not a user study.
+- **Not yet tested:** the new design on a real phone (including touch), screen readers, or several weeks of real use.
 
 ---
 
@@ -433,6 +449,9 @@ The tests use a synthetic wardrobe and a temporary data folder, so real data is 
 | A disliked outfit could still be planned | Exact disliked outfits are excluded unless the wardrobe is too small |
 | Only 10 test photos, and the prompts were tuned on them (10/10 was optimistic) | Evaluated on 900 public product images: 87.2%. The prompt tweak gave no measurable gain |
 | Public evaluation showed weak colour naming (21.9% exact) | Diagnosed as swatch calibration (shaded black reads as charcoal). Calibrated on a development split: held-out test accuracy rose from 20.2% to 39.3% (p ≈ 3.5e-12) |
+| A missing clothing photo file crashed the app | Show "Photo not found" instead |
+| On phones, outfits started far down the page (1,366 px) and some table values were cut off | New Week plan layout starts photos at 445 px (375 × 812 screen). Table headings wrap, and the before / after table becomes labelled blocks on phones |
+| Strips used standard palette colours, which could look different from the clothes | Use the measured photo colour when its name matches the saved colour (display only) |
 | The calibration hurt the user's phone photos (4/10 → 2/10): domain shift | Not deployed in the app; kept as an experiment. Phone-photo calibration needs labelled phone data |
 
 ---
@@ -442,10 +461,11 @@ The tests use a synthetic wardrobe and a temporary data folder, so real data is 
 - **Compatibility is a baseline.** CLIP visual similarity is not learned "goes-together-ness".
 - **Colour naming is uncalibrated.** On 869 public product photos the exact-name match was 21.9% (36.6% by colour family). Shaded black reads as "charcoal" and shaded white as "light grey". The detector is also a heuristic, not segmentation, so it is sensitive to lighting and busy backgrounds.
 - **Category accuracy is about 87%.** On 900 public product images it was 87.2% (95% CI 84.9–89.2%). The 10/10 on the user's own 10 photos was optimistic. Jeans vs trousers is the weakest distinction (recall 0.63).
-- **The preference model needs data.** It needs several ratings before it is useful, learned preferences can be spurious, and there are no results yet on real ratings.
+- **The preference model needs data.** It needs several ratings before it is useful, and learned preferences can be spurious. With 12 real ratings, cross-validated accuracy is 0.58, below the 0.67 baseline.
 - **Single colours only.** Colour features don't capture colour pairs, so "navy with beige" can't be learned as a combination.
 - **Context is ignored.** No weather, occasion or season.
 - **Single user, local only.** There are no accounts.
+- **Depends on Streamlit's page structure.** Some custom styling relies on Streamlit internals and was checked only with version 1.67.0. `requirements.txt` allows 1.50 or newer, so use 1.67.0 for demos.
 
 ## 11. Future work (roadmap)
 
@@ -475,7 +495,7 @@ streamlit run app.py
 - **Public-dataset evaluation:** `python evaluate_public.py --download --per-class 100` (about 1.3 MB), then `python evaluate_public.py --run`
 - **Preference-model evaluation:** `python evaluate.py --preferences`
 
-The first run downloads CLIP (about 600 MB). After that, the app works offline. The code is on GitHub at `github.com/Vanshika-k12/La-catrina` (branch `main`).
+The first run downloads CLIP (about 600 MB). Later starts load the saved copy, but may still contact Hugging Face when online. The code is on GitHub at `github.com/Vanshika-k12/La-catrina` (branch `main`).
 
 ---
 
@@ -492,8 +512,8 @@ The first run downloads CLIP (about 600 MB). After that, the app works offline. 
 9. **Personalisation:** features → StandardScaler → Logistic Regression → P(like)
 10. **Final score formula,** the rescaling insight (ρ 0.06 → 0.89) and the compatibility guard
 11. **Explainability:** example explanation lines and the My style preferences panel (screenshot)
-12. **Evaluation results:** public-dataset category accuracy of 87.2% (900 images, CI) with the confusion matrix; the prompt ablation (negative result); colour at 21.9% / 36.6% with the calibration diagnosis; the calibration experiment (20.2% → 39.3% on held-out data, but worse on phone photos: domain shift); the preference evaluation method and the honest caveats
-13. **Demo screenshots:** the vintage UI, polaroid wardrobe, week plan and before/after table
+12. **Evaluation results:** public-dataset category accuracy of 87.2% (900 images, CI) with the confusion matrix; the prompt ablation (negative result); colour at 21.9% / 36.6% with the calibration diagnosis; the calibration experiment (20.2% → 39.3% on held-out data, but worse on phone photos: domain shift); the real preference result (0.58 vs 0.67 baseline with 12 ratings), how it was measured, and its limits
+13. **Demo screenshots:** the Swatch Book design, wardrobe, Week plan on laptop and phone, and What changed table
 14. **Limitations and future work;** thank you / questions
 
 ## 14. Suggested report structure

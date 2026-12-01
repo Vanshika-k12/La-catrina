@@ -1,28 +1,64 @@
-# La Catrina: AI outfit planner (one-day prototype)
+# La Catrina: AI-Powered Wardrobe and Weekly Outfit Planner
 
-A small Streamlit app that runs locally on CPU and works in a phone browser. It can:
+La Catrina is a machine learning project that turns photos of your own clothes into a digital wardrobe, plans a week of outfits, and learns your taste from your ratings. It combines **computer vision**, **clustering** and an **explainable hybrid recommender**. It runs locally on a CPU and works in a phone browser.
 
-1. Add clothing photos to a local wardrobe. Uploading is the main method, and on a phone it opens the camera. A camera widget is optional and needs HTTPS or localhost.
-2. Detect each item's category with **CLIP zero-shot** (`openai/clip-vit-base-patch32`). The categories are shirt, T-shirt, jeans, trousers, skirt, dress, jacket, footwear and accessory.
-3. Extract the **3 dominant colours** with K-Means (scikit-learn) and name them from a palette of 25 readable colours.
-4. Let you correct the category and main colour from dropdowns. Corrections are saved to disk.
-5. Plan a **week of 7 outfits**: top + bottom (or a dress) + footwear, with an optional jacket and accessory. Each outfit gets a score and a one-line explanation.
-6. Learn your taste from **Like / Dislike** ratings with a scikit-learn **Logistic Regression** model, blend it with compatibility (default 70% / 30%), explain every personalised ranking, and show before/after rankings and model evaluation in **My style preferences**.
-7. Measure classification accuracy against your own `labels.csv` (`evaluate.py`), and evaluate the preference model (`evaluate.py --preferences`).
+The project covers the full ML workflow: image processing, feature engineering, model training, personalised ranking, explanations, evaluation against baselines, and automated tests.
 
-## Honest status
+## Features
 
-- **The compatibility score is a baseline.** It is not trained on outfit data (for example Polyvore) yet. It averages two parts:
-  - the mean pairwise **CLIP image-embedding cosine similarity** of the pieces (visual similarity, not learned "goes-together-ness"), and
-  - **hand-written HSV colour-harmony rules**: neutrals reward, analogous hues (within 30°) reward, complementary hues (150° or more apart) reward, and two saturated colours that fit none of these are penalised.
-- Category detection is zero-shot CLIP with hand-written prompts. No fine-tuning has been done. Measure it on your own photos with `evaluate.py`. On 900 public product images: category **87.2%** and exact main-colour name **21.9%** (see [Public-dataset evaluation](#public-dataset-evaluation)). On the 10 labelled photos in this project, category was 10/10 (optimistic: the prompts were adjusted after seeing those photos) and colour was 4/10.
-- Dominant colours use a simple heuristic, not segmentation:
+1. **Add clothes** from photos. Uploading is the main method, and on a phone it can open the camera. An in-page camera is optional and needs HTTPS or localhost.
+2. **Detect each item's category**: shirt, T-shirt, jeans, trousers, skirt, dress, jacket, footwear or accessory.
+3. **Extract up to 3 main colours** and name them from a palette of 25 colours.
+4. **Correct mistakes**: change the category or main colour, and the correction is saved.
+5. **Plan 7 outfits**: top + bottom (or a dress) + footwear, with an optional jacket and accessory. Variety rules limit repeats.
+6. **Learn from Like / Dislike ratings** and use them to re-rank outfits.
+7. **Explain the results**: each outfit has a short reason, with its score, rank and any personalisation details under **Why this outfit?**. After a re-plan, a table compares the outfits before and after.
+8. **Evaluate the models** on your own labelled photos, a public dataset and your saved ratings.
+
+## Machine learning methods
+
+| Task | Method | Training | How it is evaluated |
+|---|---|---|---|
+| Category detection | CLIP zero-shot (`openai/clip-vit-base-patch32`) with text prompts | Pre-trained; not fine-tuned here | 900 public images: accuracy with 95% CI, per-class metrics, confusion matrix and prompt comparison. Also the project's own labelled photos |
+| Main colours | K-Means clustering, then the nearest palette colour in CIELAB | Unsupervised; clusters fitted to each photo | Exact-name and colour-family accuracy on 869 public images, plus a calibration experiment with separate development and test images |
+| Outfit compatibility | CLIP image similarity and HSV colour-harmony rules | Baseline; not trained on outfit data | Score formula and planner rules covered by automated tests. No labelled outfit data, so its accuracy has not been measured |
+| Taste learning | Logistic Regression on 42 named outfit features | Trained on the user's ratings | Stratified cross-validation, majority-class baseline and Spearman rank correlation |
+| Final ranking | 70% rescaled compatibility + 30% predicted like by default | Combines the two scores above | Automated tests and before / after rankings |
+
+How a photo becomes a weekly plan:
+
+```
+photo -> CLIP category + embedding, K-Means colours -> saved wardrobe (you can correct it)
+      -> possible outfits -> compatibility score + P(like), once there are enough ratings
+      -> 7-day planner with variety rules -> explanations -> Like / Dislike -> model retrains
+```
+
+## Results at a glance
+
+| What was measured | Data | Result |
+|---|---|---|
+| **Category accuracy** | 900 public images | **87.2%** (95% CI 84.9–89.2%) |
+| Main colour, exact name | 869 public images | 21.9% |
+| Main colour, same colour family | 869 public images | 36.6% |
+| Colour calibration, exact name | 435 held-out public images | 20.2% → 39.3%, but worse on phone photos, so the app does not use it |
+| **Preference model, cross-validated accuracy** | 12 real ratings | **0.58 vs 0.67 baseline: not better than guessing yet** |
+| Automated tests | Synthetic wardrobe | 11/11 passed |
+
+See [Public-dataset evaluation](#public-dataset-evaluation) and [Measured preference results](#measured-preference-results) for details.
+
+## Model limitations
+
+- **Category detection:** CLIP is used zero-shot, without fine-tuning. Jeans vs trousers is its weakest distinction. It got 10/10 on the project's own labelled photos, but that result is optimistic because the prompts were adjusted after seeing them.
+- **Colour:** this is the weakest part of the vision pipeline. Exact-name accuracy was also low on the project's own photos (4/10). It uses a simple heuristic, not segmentation:
   1. Drop pixels that match the photo's border colours.
   2. Run K-Means on the centre 70% of the photo.
   3. Merge clusters with the same colour name.
 
-  Dim lighting and busy backgrounds still cause mistakes. In testing on real phone photos, light-wash jeans and white shoes in shade came out as "grey". That is why colour editing exists.
-- Personalisation is off until you have rated at least 6 outfits, including at least 2 likes and 2 dislikes. Until then the app ranks on compatibility only. With a handful of ratings, the model's learned preferences and accuracy numbers are tentative. See [Personalisation](#personalisation-how-la-catrina-learns-your-taste).
+  Dim lighting and busy backgrounds can cause mistakes. For example, light-wash jeans and white shoes in shade were read as "grey". You can correct the main colour in the app.
+- **Compatibility:** this score is a baseline, not a model trained on outfit data such as Polyvore. It averages:
+  - the mean pairwise **cosine similarity between CLIP image embeddings**. This measures how similar pieces look, not whether they go together.
+  - **hand-written HSV colour-harmony rules**. Neutral, analogous (within 30°) and complementary (150° or more apart) colours score well. Two saturated colours that fit none of these lose points.
+- **Personalisation:** this needs at least 6 ratings, including at least 2 likes and 2 dislikes. Until then, outfits are ranked by compatibility only. "Ready" means there are enough ratings to train the model, not that it is accurate. With 12 ratings, it does not beat the baseline yet.
 
 ## Run it (Windows PowerShell)
 
@@ -40,7 +76,8 @@ The first step installs the small CPU-only build of PyTorch. If you skip it, `re
 
 On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
 
-The first start downloads the CLIP model (about 600 MB) into the Hugging Face cache. After that the app works offline.
+The first start downloads the CLIP model (about 600 MB) into the Hugging Face cache. Later starts load the saved copy, but may still contact Hugging Face when online.
+
 Open http://localhost:8501 in a browser.
 
 ## Open it on your phone (same Wi-Fi)
@@ -104,7 +141,7 @@ Features are recomputed from the current wardrobe whenever the model trains, so 
 compatibility = 0.5 × mean CLIP similarity + 0.5 × (mean HSV harmony + 1) / 2
 compat_norm   = compatibility rescaled to 0–1 over all possible outfits in this wardrobe
 final         = 0.7 × compat_norm + 0.3 × P(like)        (model ready)
-final         = compatibility                            (fallback: identical to the original app)
+final         = compatibility                            (fallback: compatibility-only ranking)
 ```
 
 - **Rescaling.** Raw compatibility varies in a narrow band. Without rescaling, even a 0.3 preference weight almost completely replaced the compatibility order (Spearman 0.06 in testing).
@@ -121,7 +158,7 @@ final         = compatibility                            (fallback: identical to
 
 It ranks with the final score.
 
-**6. Explanations.** Each personalised outfit shows its P(like), how many places it moved compared with the compatibility-only ranking, and the **main factor**. The main factor is the feature with the largest log-odds contribution (coefficient × standardised value) in the direction of the prediction, for example "you tend to like olive pieces". A factor is only cited if it moves the log-odds by at least 0.3. Otherwise the outfit says the ratings don't strongly favour or penalise it. **My style preferences** lists the largest learned weights. Nothing is shown until the model is ready.
+**6. Explanations.** On personalised plans, **Why this outfit?** shows P(like), how many places it moved compared with the compatibility-only ranking, and the **main factor**. The main factor is the feature with the largest log-odds contribution (coefficient × standardised value) in the direction of the prediction, for example "you tend to like olive pieces". A factor is only cited if it moves the log-odds by at least 0.3. Otherwise the outfit says the ratings don't strongly favour or penalise it. **My style preferences** lists the largest learned weights. Nothing is shown until the model is ready.
 
 **7. Evaluation (app panel, or `python evaluate.py --preferences`).**
 
@@ -131,11 +168,25 @@ It ranks with the final score.
 - **Spearman correlation** between the personalised and compatibility-only rankings.
 - **Average rank** of liked and disliked outfits under each ranking, labelled as training data.
 
-### Measured results (honest)
+### Measured preference results
 
-- **Your real ratings:** 1 rating so far, so the model is not ready and there are no results.
-- **Simulated user** (tests and demo; *illustrative, not real behaviour*): a scripted rule "likes navy, dislikes red" or "likes the olive / maroon tops, dislikes the grey top", with 8 ratings. The cross-validated accuracy was 1.00 against a 0.50 baseline. This only shows that the pipeline can learn a perfectly consistent rule. Real taste is noisier, and 8 ratings say little about generalisation.
-- **Spurious patterns:** in the simulated run, the model also picked up "you tend to like jeans", only because the liked outfits happened to contain jeans. Small data creates spurious patterns, so treat the learned preferences as tentative until there are many ratings.
+**Real ratings:** 12 ratings (8 likes, 4 dislikes), measured on 2 December 2026.
+
+| Metric | On training ratings (optimistic) | Cross-validated (4-fold) |
+|---|---|---|
+| Accuracy | 0.92 | **0.58** |
+| Precision | 1.00 | 0.71 |
+| Recall | 0.88 | 0.62 |
+| F1 | 0.93 | 0.67 |
+
+- **Baseline:** always predicting Like scores **0.67** accuracy. The model does not beat it, so there is no evidence yet that it predicts the user's taste. Twelve ratings are too few for a reliable result.
+- **Learned patterns (tentative):** likes denim pieces; avoids charcoal and beige pieces.
+- **Effect on ranking:** Spearman correlation with the compatibility-only order was 0.77 across 96 possible outfits, and 91 changed rank (weight 0.3).
+- **Reproducing this:** run `python evaluate.py --preferences`. It uses the ratings and wardrobe in your `data/` folder, so you need the same saved data to get these numbers. A copy of the repository may contain different data.
+
+**Simulated users** (*illustrative, not real behaviour*): two scripted users each gave 8 ratings. One liked navy and disliked red; the other liked olive or maroon tops and disliked the grey top. Cross-validated accuracy was 1.00 against a 0.50 baseline. This only shows that the pipeline can learn a consistent rule.
+
+**Spurious patterns:** in the navy/red simulation, the model also learned "you tend to like jeans", only because the liked outfits happened to contain jeans. Small datasets can create false patterns like this.
 
 ### Tests
 
@@ -159,7 +210,7 @@ The script runs 11 tests on a synthetic wardrobe in a temporary data folder (you
 
 `LACATRINA_DATA_DIR=<folder>` points the app or scripts at a different data folder, for demos.
 
-## Accuracy script
+## Evaluating on your own photos
 
 1. Put your photos in `data/wardrobe/`. They can be added through the app or copied there by hand.
 2. Create `labels.csv` in the project folder, using `labels.example.csv` as a template:
@@ -231,7 +282,7 @@ The following use seed 0:
 
 Logistic Regression (lbfgs) is deterministic, so the same feedback file always gives the same model.
 
-## Files
+## Project structure
 
 | File | What it does |
 |---|---|
@@ -247,12 +298,16 @@ Logistic Regression (lbfgs) is deterministic, so the same feedback file always g
 | `evaluate.py` | Category accuracy against `labels.csv`; `--preferences` evaluates the preference model |
 | `evaluate_public.py` | Category and colour evaluation on a sample of a public fashion dataset |
 | `test_personalisation.py` | 11 tests: readiness, learning, scoring formula, explanations, planner validity, persistence, evaluation |
+| `labels.example.csv` | Template for your own `labels.csv` |
+| `eval_results/` | Saved public-dataset and colour-calibration results |
+| `report/`, `ppt/` | Project report and presentation |
+| `PROJECT_CONTEXT.md` | Detailed project notes for the report and presentation |
 
-## Roadmap (not built yet)
+## Future work
 
-The full system would replace the baselines above:
+These improvements are not built yet:
 
 - A compatibility model trained on outfit datasets such as Polyvore, instead of raw CLIP similarity plus rules.
 - Garment segmentation, so background never leaks into the colours.
-- Fine-tuned or few-shot category detection, using the corrections saved in this prototype.
+- Fine-tuned or few-shot category detection, using the corrections saved by the app.
 - Richer personalisation: more ratings, colour-pair features, context such as weather or occasion, and a held-out test set of future ratings.
