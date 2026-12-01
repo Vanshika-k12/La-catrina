@@ -53,18 +53,18 @@ Open http://localhost:8501 in a browser.
 3. On the phone, open `http://192.168.1.23:8501`.
 4. If the page doesn't load, allow Python through Windows Firewall on **private** networks. Windows usually asks the first time.
 
-Tap **Browse files** on the phone to choose **Camera** or **Photo library**. The in-page camera widget (`st.camera_input`) usually does **not** work over plain `http://<ip>`, because browsers only allow camera access on HTTPS or localhost. Use the upload button instead.
+Tap **Upload** on the phone to choose **Camera** or **Photo library**. The in-page camera widget (`st.camera_input`) usually does **not** work over plain `http://<ip>`, because browsers only allow camera access on HTTPS or localhost. Use the upload button instead.
 
 ## Using the app
 
 - **Add**: pick one or more photos, then tap **Add to wardrobe**. Each photo is resized, classified and colour-analysed, then saved to `data/wardrobe/`. Re-uploading a photo you already added is skipped.
 - **Wardrobe**: check each item's predicted category, confidence and colour swatches. Change the category and main colour from the dropdowns, then tap **Save**.
-- **Week plan**: tap **Plan my week**. You need at least one top + one bottom (or a dress) and one pair of footwear. Otherwise the app tells you what is missing.
+- **Week plan**: tap **Plan my week**, then pick a day to open its outfit. The strip above each day shows that day's clothes as colour bands; tap a strip to open its day. Each band uses the colour measured from the photo when its name matches the saved main colour, and the palette colour otherwise. This is for display only and does not affect scores. Each outfit shows one short reason; **Why this outfit?** has the score, rank, predicted like and caveats. You need at least one top + one bottom (or a dress) and one pair of footwear. Otherwise the app tells you what is missing.
   - Rules: no identical outfit twice, and no piece on more than 3 days. If the wardrobe is too small, the app relaxes these limits and says so on screen.
   - A variety penalty steers reused pieces into different combinations.
   - Rate outfits with **Like / Dislike**. Ratings save immediately, and you can change one by tapping the other button or clear it by tapping the highlighted button again. Each outfit can have only one rating.
-  - The model retrains on every change. Each card shows the outfit's updated score and rank; tap **Re-plan with my feedback** to rebuild the week. A table compares each day's score and rank (1 = best of all possible outfits) before and after, including where the previous outfit now ranks.
-  - **My style preferences** (top of the tab) shows your like and dislike counts, whether the model is ready, what it has learned, the personalisation weight slider, and an evaluation panel.
+  - The model retrains on every change. Once your ratings change, **Why this outfit?** also shows the open outfit's updated score and rank; tap **Re-plan with my feedback** to rebuild the week. **What changed** then says how many days changed. A table compares each day's score and rank (1 = best of all possible outfits) before and after, including where the previous outfit now ranks.
+  - **My style preferences** (below the week) shows your like and dislike counts, whether the model is ready, what it has learned, the personalisation weight slider, and an evaluation panel.
 
 All data lives in `data/`:
 
@@ -236,7 +236,9 @@ Logistic Regression (lbfgs) is deterministic, so the same feedback file always g
 | File | What it does |
 |---|---|
 | `app.py` | Streamlit UI (Add / Wardrobe / Week plan) |
-| `.streamlit/config.toml` | Vintage film theme: cream `#F5E6C8`, kodak tan `#D4A574`, faded teal `#4A7B7C`, dusty rose `#E8B4B8`, sepia `#8B4513`, ink `#4E342E` (film grain, polaroid and VHS-hover effects are CSS at the top of `app.py`) |
+| `.streamlit/config.toml` | Swatch Book theme: page `#F3F6FC`, ink `#17152B`, ultramarine `#2A3FD0`, raspberry `#D81E6A`, control borders `#6C769F`, Hanken Grotesk |
+| `styles.css` | What the theme can't do: full-width header, zigzag colour swatches, photo grid, touch sizes, focus outlines and reduced motion |
+| `static/` | The bundled Hanken Grotesk font (SIL Open Font License), so the app doesn't load it from Google. Streamlit serves this folder to anyone who can open the app, so keep private files out of it |
 | `vision.py` | CLIP loading, zero-shot category, embeddings, K-Means colours |
 | `colours.py` | Colour palette, RGB→name, HSV harmony rules |
 | `planner.py` | Outfit scoring, explanations, greedy week planner with variety rules |

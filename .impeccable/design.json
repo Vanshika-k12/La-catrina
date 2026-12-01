@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T13:30:05+05:30",
+  "title": "Design System: La Catrina",
+  "extensions": {
+    "colorMeta": {
+      "raspberry": {
+        "role": "primary",
+        "displayName": "Raspberry",
+        "canonical": "#D81E6A",
+        "tonalRamp": [
+          "oklch(15.0% 0.114 4.3)",
+          "oklch(26.4% 0.185 4.3)",
+          "oklch(37.9% 0.218 4.3)",
+          "oklch(49.3% 0.218 4.3)",
+          "oklch(60.7% 0.218 4.3)",
+          "oklch(72.1% 0.193 4.3)",
+          "oklch(83.6% 0.124 4.3)",
+          "oklch(95.0% 0.039 4.3)"
+        ]
+      },
+      "ultramarine": {
+        "role": "secondary",
+        "displayName": "Ultramarine",
+        "canonical": "#2A3FD0",
+        "tonalRamp": [
+          "oklch(15.0% 0.115 268.6)",
+          "oklch(26.4% 0.187 268.6)",
+          "oklch(37.9% 0.221 268.6)",
+          "oklch(49.3% 0.221 268.6)",
+          "oklch(60.7% 0.221 268.6)",
+          "oklch(72.1% 0.195 268.6)",
+          "oklch(83.6% 0.125 268.6)",
+          "oklch(95.0% 0.040 268.6)"
+        ]
+      },
+      "ultramarine-text": {
+        "role": "secondary",
+        "displayName": "Ultramarine Text",
+        "canonical": "#2437B8",
+        "tonalRamp": [
+          "oklch(15.0% 0.105 268.5)",
+          "oklch(26.4% 0.171 268.5)",
+          "oklch(37.9% 0.201 268.5)",
+          "oklch(49.3% 0.201 268.5)",
+          "oklch(60.7% 0.201 268.5)",
+          "oklch(72.1% 0.178 268.5)",
+          "oklch(83.6% 0.114 268.5)",
+          "oklch(95.0% 0.036 268.5)"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Cool White",
+        "canonical": "#F3F6FC",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 264.5)",
+          "oklch(26.4% 0.007 264.5)",
+          "oklch(37.9% 0.009 264.5)",
+          "oklch(49.3% 0.009 264.5)",
+          "oklch(60.7% 0.009 264.5)",
+          "oklch(72.1% 0.008 264.5)",
+          "oklch(83.6% 0.005 264.5)",
+          "oklch(95.0% 0.002 264.5)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "pale-blue": {
+        "role": "neutral",
+        "displayName": "Pale Blue",
+        "canonical": "#E3E9F7",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 267.3)",
+          "oklch(26.4% 0.017 267.3)",
+          "oklch(37.9% 0.020 267.3)",
+          "oklch(49.3% 0.020 267.3)",
+          "oklch(60.7% 0.020 267.3)",
+          "oklch(72.1% 0.018 267.3)",
+          "oklch(83.6% 0.011 267.3)",
+          "oklch(95.0% 0.004 267.3)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17152B",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 286.3)",
+          "oklch(26.4% 0.036 286.3)",
+          "oklch(37.9% 0.043 286.3)",
+          "oklch(49.3% 0.043 286.3)",
+          "oklch(60.7% 0.043 286.3)",
+          "oklch(72.1% 0.038 286.3)",
+          "oklch(83.6% 0.024 286.3)",
+          "oklch(95.0% 0.008 286.3)"
+        ]
+      },
+      "soft-ink": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#464A66",
+        "tonalRamp": [
+          "oklch(15.0% 0.025 277.9)",
+          "oklch(26.4% 0.040 277.9)",
+          "oklch(37.9% 0.047 277.9)",
+          "oklch(49.3% 0.047 277.9)",
+          "oklch(60.7% 0.047 277.9)",
+          "oklch(72.1% 0.041 277.9)",
+          "oklch(83.6% 0.027 277.9)",
+          "oklch(95.0% 0.008 277.9)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Blue-Grey Line",
+        "canonical": "#6C769F",
+        "tonalRamp": [
+          "oklch(15.0% 0.034 273.6)",
+          "oklch(26.4% 0.055 273.6)",
+          "oklch(37.9% 0.064 273.6)",
+          "oklch(49.3% 0.064 273.6)",
+          "oklch(60.7% 0.064 273.6)",
+          "oklch(72.1% 0.057 273.6)",
+          "oklch(83.6% 0.037 273.6)",
+          "oklch(95.0% 0.012 273.6)"
+        ]
+      },
+      "table-line": {
+        "role": "neutral",
+        "displayName": "Table Line",
+        "canonical": "#B9C2DC",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 270.4)",
+          "oklch(26.4% 0.032 270.4)",
+          "oklch(37.9% 0.038 270.4)",
+          "oklch(49.3% 0.038 270.4)",
+          "oklch(60.7% 0.038 270.4)",
+          "oklch(72.1% 0.033 270.4)",
+          "oklch(83.6% 0.022 270.4)",
+          "oklch(95.0% 0.007 270.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The app name, in white on ultramarine."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Main section headings."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "The open day."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Rating counts and model status."
+      },
+      "reason": {
+        "displayName": "Reason",
+        "purpose": "One short reason for the open outfit."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Supporting text. The main model note has a 1.4 line height."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Photo labels."
+      },
+      "limit": {
+        "displayName": "Limit",
+        "purpose": "Plan-specific limits."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "day-state",
+        "value": "150ms ease-out",
+        "purpose": "Changes a day button's background, text and border colours."
+      },
+      {
+        "name": "strip-select",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Grows the selected strip's outline from 1.5px to 3px."
+      },
+      {
+        "name": "outfit-open",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Fades in an outfit from 40% opacity as it moves up 6px, when a day opens or a new plan appears."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Turns off all three custom effects when reduced motion is requested. Streamlit controls its own widgets."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-max",
+        "value": "640px"
+      },
+      {
+        "name": "tablet-min",
+        "value": "641px"
+      },
+      {
+        "name": "desktop-min",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action. The preview only approximates Streamlit's darker hover colour.",
+      "html": "<button class='ds-btn-primary' type='button'><svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z'/></svg>Re-plan with my feedback</button>",
+      "css": ".ds-btn-primary { font-family: 'Hanken Grotesk', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--lc-berry, #D81E6A); color: #FFFFFF; border: 1px solid var(--lc-berry, #D81E6A); } .ds-btn-primary:hover { filter: brightness(0.88); } .ds-btn-primary:active { filter: none; } .ds-btn-primary:focus-visible { outline: 3px solid var(--lc-blue, #2A3FD0); outline-offset: 2px; box-shadow: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Other actions and ratings that are not chosen. Pale blue only approximates Streamlit's hover colour.",
+      "html": "<button class='ds-btn-secondary' type='button'>Plan my week</button>",
+      "css": ".ds-btn-secondary { font-family: 'Hanken Grotesk', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; font-size: 16px; font-weight: 600; cursor: pointer; background: #FFFFFF; color: var(--lc-ink, #17152B); border: 1px solid var(--lc-line, #6C769F); } .ds-btn-secondary:hover { background: #E3E9F7; } .ds-btn-secondary:focus-visible { outline: 3px solid var(--lc-blue, #2A3FD0); outline-offset: 2px; box-shadow: none; }"
+    },
+    {
+      "name": "Chosen Rating",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Colour, a check and the word Liked show the choice. Hover is approximate.",
+      "html": "<button class='ds-btn-rated' type='button'><svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/></svg>Liked</button>",
+      "css": ".ds-btn-rated { font-family: 'Hanken Grotesk', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--lc-berry, #D81E6A); color: #FFFFFF; border: 1px solid var(--lc-berry, #D81E6A); } .ds-btn-rated:hover { filter: brightness(0.88); } .ds-btn-rated:focus-visible { outline: 3px solid var(--lc-blue, #2A3FD0); outline-offset: 2px; box-shadow: none; }"
+    },
+    {
+      "name": "Header Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "White tabs on the full-width ultramarine header, with a white line below the open tab. The app adds an icon to each tab.",
+      "html": "<div class='ds-tabs' role='tablist' aria-label='App sections'><button class='ds-tab' type='button' role='tab' aria-selected='false'>Add</button><button class='ds-tab' type='button' role='tab' aria-selected='false'>Wardrobe</button><button class='ds-tab' type='button' role='tab' aria-selected='true'>Week plan</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 16px; padding: 0 16px; background: var(--lc-blue, #2A3FD0); } .ds-tab { font-family: 'Hanken Grotesk', sans-serif; position: relative; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-tab[aria-selected='true']::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; border-radius: 2px; background: #FFFFFF; } .ds-tab:hover { color: #FFFFFF; } .ds-tab:focus-visible { outline: 3px solid #FFFFFF; outline-offset: -4px; }"
+    },
+    {
+      "name": "Day Swatch Picker",
+      "kind": "custom",
+      "refersTo": "day-button",
+      "description": "The signature control. The preview uses made-up colours and shows a fixed selected day (Wed). Tapping a strip focuses its day. The app also hides a description in each strip and can show a rating badge.",
+      "html": "<div class='ds-week'><ol class='ds-strips' aria-hidden='true'><li><span class='ds-cut'><b><span><i style='background:#C9A227'></i><i style='background:#3E7C6B'></i></span></b></span></li><li><span class='ds-cut'><b><span><i style='background:#B65A3A'></i><i style='background:#E7DFC8'></i><i style='background:#51668A'></i></span></b></span></li><li class='ds-on'><span class='ds-cut'><b><span><i style='background:#8C5A7A'></i><i style='background:#3E7C6B'></i></span></b></span></li><li><span class='ds-cut'><b><span><i style='background:#E7DFC8'></i><i style='background:#51668A'></i><i style='background:#C9A227'></i></span></b></span></li><li><span class='ds-cut'><b><span><i style='background:#3E7C6B'></i><i style='background:#B65A3A'></i></span></b></span></li><li><span class='ds-cut'><b><span><i style='background:#51668A'></i><i style='background:#8C5A7A'></i><i style='background:#E7DFC8'></i></span></b></span></li><li><span class='ds-cut'><b><span><i style='background:#C9A227'></i><i style='background:#51668A'></i></span></b></span></li></ol><div class='ds-days' role='radiogroup' aria-label='Choose a day'><button class='ds-day' type='button' role='radio' aria-checked='false' tabindex='-1'><span>Mon</span></button><button class='ds-day' type='button' role='radio' aria-checked='false' tabindex='-1'><span>Tue</span></button><button class='ds-day' type='button' role='radio' aria-checked='true' tabindex='0'><span>Wed</span></button><button class='ds-day' type='button' role='radio' aria-checked='false' tabindex='-1'><span>Thu</span></button><button class='ds-day' type='button' role='radio' aria-checked='false' tabindex='-1'><span>Fri</span></button><button class='ds-day' type='button' role='radio' aria-checked='false' tabindex='-1'><span>Sat</span></button><button class='ds-day' type='button' role='radio' aria-checked='false' tabindex='-1'><span>Sun</span></button></div></div>",
+      "css": ".ds-week { --strip: 52px; min-width: 280px; } .ds-strips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 4px; padding: 0; list-style: none; } .ds-strips li { margin: 0; padding: 0; } .ds-cut { --tooth: 8px; --pinked: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100% repeat-x; display: block; padding: 1.5px 1.5px 0; background: var(--lc-ink, #17152B); -webkit-mask: var(--pinked); mask: var(--pinked); } .ds-cut > b, .ds-cut > b > span { -webkit-mask: var(--pinked); mask: var(--pinked); } .ds-cut > b { display: block; height: calc(100% - 2px); } .ds-cut > b > span { display: flex; flex-direction: column; height: 100%; } .ds-cut i { display: block; flex: 1; } .ds-strips .ds-cut { height: var(--strip); } .ds-strips .ds-on .ds-cut { padding: 3px 3px 0; animation: ds-pick 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-strips .ds-on .ds-cut > b { height: calc(100% - 4px); padding: 3px 3px 0; background: #FFFFFF; } .ds-strips .ds-on .ds-cut > b > span { height: calc(100% - 4px); } @keyframes ds-pick { from { padding: 1.5px 1.5px 0; } } .ds-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .ds-day { font-family: 'Hanken Grotesk', sans-serif; position: relative; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 1.5px solid var(--lc-line, #6C769F); border-radius: 4px; background: #FFFFFF; color: var(--lc-ink, #17152B); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; } .ds-day::before { content: ''; position: absolute; z-index: 1; inset: calc(-1 * var(--strip) - 5.5px) -1.5px 100%; } .ds-day:hover { border-color: var(--lc-ink, #17152B); background: #E3E9F7; } .ds-day[aria-checked='true'] { border-color: var(--lc-ink, #17152B); background: var(--lc-ink, #17152B); color: #FFFFFF; } .ds-day[aria-checked='true'] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .ds-day:focus-visible { outline: 3px solid var(--lc-blue, #2A3FD0); outline-offset: 0; } @media (min-width: 641px) { .ds-week { --strip: 76px; } } @media (min-width: 1000px) { .ds-week { --strip: 92px; } } @media (prefers-reduced-motion: reduce) { .ds-strips .ds-on .ds-cut { animation: none; } .ds-day { transition: none; } }"
+    },
+    {
+      "name": "Labelled Colour Chip",
+      "kind": "chip",
+      "refersTo": "swatch-chip",
+      "description": "A small swatch with its colour name. The preview colour is made up. It is not interactive.",
+      "html": "<span class='ds-colour'><span class='ds-chip' aria-hidden='true'><b><span><i style='background:#C9A227'></i></span></b></span>mustard</span>",
+      "css": ".ds-colour { font-family: 'Hanken Grotesk', sans-serif; display: flex; align-items: center; gap: 6px; color: var(--lc-ink, #17152B); font-size: 0.875rem; } .ds-chip { --tooth: 8px; --pinked: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100% repeat-x; display: block; padding: 1.5px 1.5px 0; background: var(--lc-ink, #17152B); -webkit-mask: var(--pinked); mask: var(--pinked); } .ds-chip > b, .ds-chip > b > span { -webkit-mask: var(--pinked); mask: var(--pinked); } .ds-chip > b { display: block; height: calc(100% - 2px); } .ds-chip > b > span { display: flex; flex-direction: column; height: 100%; } .ds-chip i { display: block; flex: 1; } .ds-chip { --tooth: 6px; flex: none; width: 18px; height: 22px; }"
+    },
+    {
+      "name": "Corrected Tag",
+      "kind": "chip",
+      "refersTo": "corrected-tag",
+      "description": "Marks an item corrected by the user. It is not interactive.",
+      "html": "<span class='ds-tag'>Corrected</span>",
+      "css": ".ds-tag { font-family: 'Hanken Grotesk', sans-serif; display: inline-block; padding: 0 8px; border: 1px solid var(--lc-blue, #2A3FD0); border-radius: 4px; color: var(--lc-blue, #2A3FD0); font-size: 0.8125rem; font-weight: 600; }"
+    },
+    {
+      "name": "Photo Sample",
+      "kind": "card",
+      "refersTo": "photo-sample",
+      "description": "A photo with a white label. The preview uses the missing-photo message and a made-up colour, so it contains no wardrobe photo.",
+      "html": "<figure class='ds-sample'><div class='ds-missing'>Photo not found</div><figcaption><span class='ds-sample-chip' aria-hidden='true'><b><span><i style='background:#3E7C6B'></i></span></b></span><span>green dress</span></figcaption></figure>",
+      "css": ".ds-sample { font-family: 'Hanken Grotesk', sans-serif; max-width: 240px; margin: 0; border-radius: 4px; background: #FFFFFF; overflow: hidden; } .ds-missing { display: grid; place-items: center; height: 124px; padding: 12px; text-align: center; background: #E3E9F7; color: var(--lc-soft, #464A66); font-size: 0.875rem; } .ds-sample figcaption { display: flex; align-items: center; gap: 8px; padding: 7px 8px; color: var(--lc-ink, #17152B); font-size: 0.875rem; font-weight: 600; line-height: 1.25; } .ds-sample-chip { --tooth: 8px; --pinked: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100% repeat-x; display: block; padding: 1.5px 1.5px 0; background: var(--lc-ink, #17152B); -webkit-mask: var(--pinked); mask: var(--pinked); } .ds-sample-chip > b, .ds-sample-chip > b > span { -webkit-mask: var(--pinked); mask: var(--pinked); } .ds-sample-chip > b { display: block; height: calc(100% - 2px); } .ds-sample-chip > b > span { display: flex; flex-direction: column; height: 100%; } .ds-sample-chip i { display: block; flex: 1; } .ds-sample-chip { --tooth: 6px; flex: none; width: 18px; height: 22px; }"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Streamlit's 44px select, previewed with a native one. Focus uses the browser's default because Streamlit's focus style was not checked closely enough to record.",
+      "html": "<label class='ds-field'>Category<select class='ds-select'><option>shirt</option><option>dress</option></select></label>",
+      "css": ".ds-field { font-family: 'Hanken Grotesk', sans-serif; display: grid; gap: 4px; color: var(--lc-ink, #17152B); font-size: 14px; } .ds-select { height: 44px; padding: 0 8px; border: 1px solid var(--lc-line, #6C769F); border-radius: 4px; background: #E3E9F7; color: var(--lc-ink, #17152B); font: inherit; } .ds-select:focus-visible { outline: auto; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Swatch Book",
+    "overview": "La Catrina looks like a fabric mill's sample book. The interface is cool, flat and orderly: a full-width ultramarine header, a cool white page, ink text, small corners and neat labels. The zigzag edge of cut fabric appears only on colour swatches. The most varied colour comes from the user's clothes, not from decoration.\n\nThis is a task app, designed for phones first. The main action and visual choices come before model details. Evidence for the machine learning stays close by in expanders and tables, while the main limits stay visible. All three tabs share this look. Week plan has its own layout; Add and Wardrobe are simple single-column tasks.\n\nThe style has no film grain, polaroid frames, tilts or jitter. Photos keep their own colours and are never styled to look old. The layout may crop a photo, but the file itself is not edited.",
+    "keyCharacteristics": [
+      "A full-width ultramarine header on a cool white page.",
+      "Zigzag-edged swatches filled with the user's clothing colours.",
+      "Raspberry for main actions and chosen ratings, plus some Streamlit controls.",
+      "One typeface, Hanken Grotesk, with strong headings and short labels.",
+      "Flat surfaces, 4px corners and ink or blue-grey outlines.",
+      "Clear model limits that stay visible."
+    ],
+    "rules": [
+      {
+        "name": "The Clothes Lead Rule",
+        "body": "Fill swatches with clothing colours, never brand colours. Never turn a clothing colour into a brand token or use a display colour for scoring.",
+        "section": "colors"
+      },
+      {
+        "name": "The Raspberry Rule",
+        "body": "In the app's own components, use a raspberry fill only for the main action or a chosen rating. Streamlit may also use it on built-in controls. Do not use it for the open tab, the selected day or general decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Named Colour Rule",
+        "body": "Put a text label beside every small colour swatch. Give every day strip hidden text that lists its pieces, its rating if it has one, and whether it is open.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Use Hanken Grotesk for all text, with size and weight showing importance. Streamlit's Material Symbols font is only for icons.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Samples Rule",
+        "body": "Keep custom surfaces flat. Use background colours or outlines to separate them, not drop shadows or glows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Cut Edge Rule",
+        "body": "Use the zigzag edge only on colour swatches. Keep the ink outline, and never add this edge to buttons, photos, panels or the header.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** use clothing colours in swatches, with a palette colour only when no measured colour matches the saved name.",
+      "**Do** keep all seven strips lined up with their days and let people open a day by tapping its strip.",
+      "**Do** show selection with more than colour: use an ink outline and white gap on the strip, and underline the day.",
+      "**Do** put text beside every small colour chip, and use a check and a new label for a chosen rating.",
+      "**Do** keep \"Early taste estimate. Not yet reliable.\" and the baseline note visible together on personalised plans, outside expanders.",
+      "**Do** keep buttons, tabs, expander headings, selects and day buttons at least 44px high.",
+      "**Do** keep custom motion to short state changes (150ms to 200ms now) and turn it off when reduced motion is requested.",
+      "**Do** use Streamlit theme settings first, then container keys. Recheck all styling hooks after a Streamlit update."
+    ],
+    "donts": [
+      "**Don't** add grain, polaroid frames, tilts or jitter.",
+      "**Don't** use raspberry for the open tab, the selected day or general decoration.",
+      "**Don't** use the zigzag edge on anything except a colour swatch.",
+      "**Don't** remove the ink outline from pale swatches or treat clothing colours as brand or scoring values.",
+      "**Don't** rely on colour alone to show a choice or identify a small swatch.",
+      "**Don't** hide the main model limits in an expander or treat \"Ready\" as proof of accuracy.",
+      "**Don't** use the faint table line as a control border.",
+      "**Don't** add drop shadows or glows to the app's own components."
+    ]
+  }
+}

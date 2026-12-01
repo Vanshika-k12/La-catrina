@@ -1,29 +1,49 @@
-# La Catrina - Vintage Analog / Retro Film theme
-#   film cream  #F5E6C8  page background
-#   kodak tan   #D4A574  borders, "corrected" badge
-#   faded teal  #4A7B7C  primary buttons (white text 4.8:1); darker #335859 for teal TEXT (links, 5.4:1 under grain)
-#   dusty rose  #E8B4B8  rank badges, light leaks
-#   sepia brown #8B4513  headings / day names (5.8:1 on cream)
-#   grey        #6B7280  not used for text (3.9:1 on cream is below AA)
-#   ink         #4E342E  body text (9.2:1 on cream)
-# Film grain, polaroid frames and motion are CSS in app.py (theme config can't do those).
+# La Catrina - Swatch Book theme (fabric sample books; the wardrobe's own colours lead)
+#   page         #F3F6FC  cool white
+#   ink          #17152B  text (16.5:1 on page)
+#   ultramarine  #2A3FD0  header and links (white on it 7.7:1; as text on the page 7.1:1)
+#   raspberry    #D81E6A  main action and chosen rating (white text 4.9:1)
+#   line         #6C769F  control borders (at least 3:1 on page and white)
+# The full-width header, zigzag swatches and photo grid are in styles.css (theme options can't do those).
+[server]
+enableStaticServing = true   # serves the bundled font in static/; keep private files out of that folder
+
+[client]
+toolbarMode = "minimal"      # hides developer controls such as Deploy
+
 [theme]
 base = "light"
-primaryColor = "#4A7B7C"
-backgroundColor = "#F5E6C8"
-secondaryBackgroundColor = "#EDD9B5"
-textColor = "#4E342E"
-linkColor = "#335859"
-borderColor = "#D4A574"
-font = "serif"
-headingFont = "serif"
-headingFontWeights = [400, 400, 400, 400, 400, 400]
-baseRadius = "small"
-dataframeHeaderBackgroundColor = "#E8B4B8"
-dataframeHeaderTextColor = "#4E342E"
-dataframeBorderColor = "#D4A574"
-orangeColor = "#B07A45"
-orangeBackgroundColor = "#EED6B4"
-orangeTextColor = "#6B3410"
-blueColor = "#4A7B7C"
-blueTextColor = "#335859"
+primaryColor = "#D81E6A"
+backgroundColor = "#F3F6FC"
+secondaryBackgroundColor = "#E3E9F7"
+textColor = "#17152B"
+linkColor = "#2A3FD0"
+borderColor = "#6C769F"
+font = "'Hanken Grotesk', sans-serif"
+headingFont = "'Hanken Grotesk', sans-serif"
+headingFontSizes = ["26px", "22px", "20px", "18px", "16px", "16px"]
+headingFontWeights = [800, 800, 800, 600, 600, 600]
+metricValueFontSize = "1.5rem"
+metricValueFontWeight = 600
+baseRadius = "4px"
+buttonRadius = "4px"
+paddingTop = "0"
+paddingBottom = "3rem"
+dataframeHeaderBackgroundColor = "#E3E9F7"
+dataframeHeaderTextColor = "#17152B"
+dataframeBorderColor = "#B9C2DC"
+blueColor = "#2A3FD0"
+blueTextColor = "#2437B8"
+
+# One variable font file per character set covers every weight (SIL Open Font License).
+[[theme.fontFaces]]
+family = "Hanken Grotesk"
+url = "app/static/hanken-grotesk-latin-ext.woff2"
+weight = "400 800"
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Hanken Grotesk"
+url = "app/static/hanken-grotesk-latin.woff2"
+weight = "400 800"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
